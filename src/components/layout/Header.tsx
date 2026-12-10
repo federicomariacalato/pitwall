@@ -1,12 +1,6 @@
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
 import { Link } from "react-router-dom";
 import { Navbar } from "./Navbar";
+import { SeasonSelect } from "./SeasonSelect";
 import { useSeason } from "@/hooks/useSeason";
 
 export function Header() {
@@ -23,14 +17,7 @@ export function Header() {
         </Link>
         <Navbar />
 
-        <Select defaultValue="2026">
-          <SelectTrigger className="h-9 border-0 bg-secondary px-3.5 font-medium hover:bg-secondary/80 dark:bg-secondary dark:hover:bg-secondary/80">
-            <SelectValue>{(value) => `Season ${value}`}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="2026">Season 2026</SelectItem>
-          </SelectContent>
-        </Select>
+        <SeasonSelect />
       </div>
     </header>
   );
