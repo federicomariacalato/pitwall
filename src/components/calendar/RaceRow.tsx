@@ -22,8 +22,12 @@ type RaceRowProps = {
   now: Date;
 };
 
-function RaceOutcome({ race, winner, winnersStatus, isNext, now }: RaceRowProps) {
-  if (!isRaceCompleted(race, now)) {
+type RaceOutcomeProps = RaceRowProps & {
+  isCompleted: boolean;
+};
+
+function RaceOutcome({ race, winner, winnersStatus, isNext, now, isCompleted }: RaceOutcomeProps) {
+  if (!isCompleted) {
     const label = daysLabel(daysUntilRace(race, now));
 
     if (isNext) {
@@ -141,7 +145,7 @@ export function RaceRow(props: RaceRowProps) {
           </span>
         </span>
         <span className="flex min-w-0 pt-1 lg:pt-0">
-          <RaceOutcome {...props} />
+          <RaceOutcome {...props} isCompleted={isCompleted} />
         </span>
       </RaceRowFrame>
     </li>
