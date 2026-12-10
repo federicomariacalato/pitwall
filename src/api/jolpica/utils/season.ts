@@ -3,8 +3,12 @@ import { HOUR } from "@/lib/time";
 export const CURRENT_SEASON = "current";
 export const SEASON_PARAM = "season";
 
-export function parseSeason(value: string | null): string {
-  return value && /^\d{4}$/.test(value) ? value : CURRENT_SEASON;
+export const FIRST_SEASON = 1950;
+
+export function parseSeason(value: string | null, now: Date): string {
+  if (!value || !/^\d{4}$/.test(value)) return CURRENT_SEASON;
+  const year = Number(value);
+  return year >= FIRST_SEASON && year <= now.getFullYear() ? value : CURRENT_SEASON;
 }
 
 export function withSeason(params: URLSearchParams, season: string): URLSearchParams {

@@ -10,18 +10,26 @@ import {
 import { HOUR } from "@/lib/time";
 
 describe("parseSeason", () => {
+  const now = new Date("2026-12-10T12:00:00Z");
+
   it("returns the year written in the URL", () => {
-    expect(parseSeason("1950")).toBe("1950");
+    expect(parseSeason("1950", now)).toBe("1950");
+    expect(parseSeason("2026", now)).toBe("2026");
   });
 
   it("returns the current season when the parameter is missing", () => {
-    expect(parseSeason(null)).toBe(CURRENT_SEASON);
+    expect(parseSeason(null, now)).toBe(CURRENT_SEASON);
   });
 
   it("returns the current season when the value is not a year", () => {
-    expect(parseSeason("abc")).toBe(CURRENT_SEASON);
-    expect(parseSeason("20266")).toBe(CURRENT_SEASON);
-    expect(parseSeason("")).toBe(CURRENT_SEASON);
+    expect(parseSeason("abc", now)).toBe(CURRENT_SEASON);
+    expect(parseSeason("20266", now)).toBe(CURRENT_SEASON);
+    expect(parseSeason("", now)).toBe(CURRENT_SEASON);
+  });
+
+  it("returns the current season for a year without a championship", () => {
+    expect(parseSeason("1949", now)).toBe(CURRENT_SEASON);
+    expect(parseSeason("2027", now)).toBe(CURRENT_SEASON);
   });
 });
 
