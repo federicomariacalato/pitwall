@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockFetch } from "@/test/mockFetch";
-import { fetchLaps, fetchPositions, fetchRaceSessions, fetchStints } from "./raceServices";
+import {
+  fetchLaps,
+  fetchPitStops,
+  fetchPositions,
+  fetchRaceSessions,
+  fetchStints,
+  fetchWeather,
+} from "./raceServices";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -20,6 +27,8 @@ describe("OpenF1 race services", () => {
     ["stints", fetchStints],
     ["position", fetchPositions],
     ["laps", fetchLaps],
+    ["pit", fetchPitStops],
+    ["weather", fetchWeather],
   ] as const)("asks for the %s of a session", async (endpoint, service) => {
     const fetchMock = mockFetch({ ok: true, json: async () => [] });
 
