@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useCalendar } from "@/api/jolpica/hooks/useCalendar";
 import { useRaceWinners } from "@/api/jolpica/hooks/useRaceWinners";
 import type { CalendarFilter } from "@/api/jolpica/types/calendar.types";
+import { FILTER_PARAM, parseCalendarFilter, withCalendarFilter } from "@/api/jolpica/utils/calendarFilter";
 import { calendarSummary } from "@/api/jolpica/utils/calendarSummary";
 import { filterRaces } from "@/api/jolpica/utils/filterRaces";
 import { nextRace } from "@/api/jolpica/utils/nextRace";
@@ -24,7 +26,12 @@ export function Calendar() {
   const calendar = useCalendar(season);
   const raceWinners = useRaceWinners(season);
   const [now] = useState(() => new Date());
-  const [filter, setFilter] = useState<CalendarFilter>("all");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filter = parseCalendarFilter(searchParams.get(FILTER_PARAM));
+
+  function setFilter(next: CalendarFilter) {
+    setSearchParams((params) => withCalendarFilter(params, next), { replace: true });
+  }
 
   if (calendar.error) {
     return (
