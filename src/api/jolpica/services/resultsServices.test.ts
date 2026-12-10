@@ -1,8 +1,8 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { fetchLastRace, fetchRaceResults, fetchRaceWinners } from "./resultsServices";
-import type { Race } from "../types/race.types";
+import { fetchRaceResults, fetchRaceWinners } from "./resultsServices";
 import { mockFetch } from "@/test/mockFetch";
 import { CURRENT_SEASON } from "../utils/season";
+import { LAST_ROUND } from "../utils/round";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -32,6 +32,20 @@ describe("fetchRaceResults", () => {
     await fetchRaceResults("2008", "1");
     expect(fetchMock.mock.calls[0][0]).toBe(
       "https://api.jolpi.ca/ergast/f1/2008/1/results.json?limit=100",
+    );
+  });
+
+  it("asks for the last race of the season", async () => {
+    const fetchMock = mockFetch({
+      ok: true,
+      json: async () => ({
+        MRData: { total: "0", RaceTable: { season: "2026", Races: [] } },
+      }),
+    });
+
+    await fetchRaceResults(CURRENT_SEASON, LAST_ROUND);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "https://api.jolpi.ca/ergast/f1/current/last/results.json?limit=100",
     );
   });
 
@@ -95,62 +109,6 @@ describe("fetchRaceResults", () => {
     });
 
     await expect(fetchRaceResults(CURRENT_SEASON, "1")).rejects.toThrow("Request failed: 500");
-  });
-});
-
-describe("fetchLastRace", () => {
-  it("requests the given season", async () => {
-    const fetchMock = mockFetch({
-      ok: true,
-      json: async () => ({
-        MRData: { RaceTable: { season: "1950", Races: [] } },
-      }),
-    });
-
-    await fetchLastRace("1950");
-    expect(fetchMock.mock.calls[0][0]).toBe(
-      "https://api.jolpi.ca/ergast/f1/1950/last/results.json?limit=100",
-    );
-  });
-
-  it("returns the first race of the response", async () => {
-    const races = [
-      { season: "2026", round: "1", raceName: "Italian Grand Prix" },
-      { season: "2026", round: "2", raceName: "Japanese Grand Prix" },
-    ];
-    const fetchMock = mockFetch({
-      ok: true,
-      json: async () => ({
-        MRData: { RaceTable: { season: "2026", Races: races } },
-      }),
-    });
-
-    await expect(fetchLastRace(CURRENT_SEASON)).resolves.toEqual(races[0]);
-    expect(fetchMock.mock.calls[0][0]).toBe(
-      "https://api.jolpi.ca/ergast/f1/current/last/results.json?limit=100",
-    );
-  });
-
-  it("returns undefined when there are no races", async () => {
-    const races: Race[] = [];
-    mockFetch({
-      ok: true,
-      json: async () => ({
-        MRData: { RaceTable: { season: "2026", Races: races } },
-      }),
-    });
-
-    await expect(fetchLastRace(CURRENT_SEASON)).resolves.toBeUndefined();
-  });
-
-  it("rejects when the request fails", async () => {
-    mockFetch({
-      ok: false,
-      status: 500,
-      statusText: "Server error",
-    });
-
-    await expect(fetchLastRace(CURRENT_SEASON)).rejects.toThrow("Request failed: 500");
   });
 });
 

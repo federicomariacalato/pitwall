@@ -1,4 +1,5 @@
-import { useLastRace } from "@/api/jolpica/hooks/useLastRace";
+import { useRaceResults } from "@/api/jolpica/hooks/useRaceResults";
+import { LAST_ROUND } from "@/api/jolpica/utils/round";
 import { LastRaceContent } from "./LastRaceContent";
 import { QueryErrorState } from "../QueryErrorState";
 import { Flag } from "lucide-react";
@@ -54,7 +55,7 @@ type LastRaceCardProps = {
 
 export function LastRaceCard({ isFinal }: LastRaceCardProps) {
   const { season } = useSeason();
-  const { data: race, isPending, error, refetch } = useLastRace(season);
+  const { data: race, isPending, error, refetch } = useRaceResults(season, LAST_ROUND);
 
   if (error) return <QueryErrorState error={error} refetch={refetch} />;
 
