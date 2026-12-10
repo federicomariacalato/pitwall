@@ -25,7 +25,7 @@ describe("lapPositions", () => {
       position(1, "12:02:30", 2),
     ];
 
-    expect(lapPositions(positions, laps).get(1)?.slice(0, 2)).toEqual([2, 2]);
+    expect(lapPositions(positions, laps, new Map()).get(1)?.slice(0, 2)).toEqual([2, 2]);
   });
 
   it("ends the last lap at its start plus its duration", () => {
@@ -36,21 +36,21 @@ describe("lapPositions", () => {
       position(1, "12:10:00", 4),
     ];
 
-    expect(lapPositions(positions, laps).get(1)).toEqual([2, 1]);
+    expect(lapPositions(positions, laps, new Map()).get(1)).toEqual([2, 1]);
   });
 
   it("takes the final position when the last lap has no duration", () => {
     const laps = [lap(1, 1, "12:00:00"), lap(1, 2, "12:01:40", null)];
     const positions = [position(1, "11:50:00", 2), position(1, "12:10:00", 1)];
 
-    expect(lapPositions(positions, laps).get(1)).toEqual([2, 1]);
+    expect(lapPositions(positions, laps, new Map()).get(1)).toEqual([2, 1]);
   });
 
   it("keeps the previous position for a lap without times", () => {
     const laps = [lap(1, 1, "12:00:00"), lap(1, 2, null, null), lap(1, 3, null, null), lap(1, 4, "12:05:00")];
     const positions = [position(1, "11:50:00", 5), position(1, "12:06:00", 3)];
 
-    expect(lapPositions(positions, laps).get(1)).toEqual([5, 5, 5, 3]);
+    expect(lapPositions(positions, laps, new Map()).get(1)).toEqual([5, 5, 5, 3]);
   });
 
   it("stops at the last lap a retired driver completed", () => {
@@ -62,7 +62,7 @@ describe("lapPositions", () => {
     ];
     const positions = [position(1, "11:50:00", 2), position(2, "11:50:00", 1)];
 
-    const result = lapPositions(positions, laps);
+    const result = lapPositions(positions, laps, new Map());
     expect(result.get(1)).toHaveLength(3);
     expect(result.get(2)).toEqual([1]);
   });
@@ -71,7 +71,7 @@ describe("lapPositions", () => {
     const laps = [lap(1, 1, "12:00:00"), lap(2, 1, "12:00:01")];
     const positions = [position(1, "11:50:00", 1), position(2, "11:50:00", 2)];
 
-    const result = lapPositions(positions, laps);
+    const result = lapPositions(positions, laps, new Map());
     expect(result.get(1)).toEqual([1]);
     expect(result.get(2)).toEqual([2]);
   });
@@ -79,6 +79,13 @@ describe("lapPositions", () => {
   it("returns null when no position was recorded yet", () => {
     const laps = [lap(1, 1, "12:00:00"), lap(1, 2, "12:01:40")];
 
-    expect(lapPositions([position(1, "12:02:00", 1)], laps).get(1)).toEqual([null, 1]);
+    expect(lapPositions([position(1, "12:02:00", 1)], laps, new Map()).get(1)).toEqual([null, 1]);
+  });
+
+  it("drops the laps after the last one the driver completed in the results", () => {
+    const laps = [lap(1, 1, "12:00:00"), lap(1, 2, "12:01:40"), lap(1, 3, "12:03:20", null)];
+    const positions = [position(1, "11:50:00", 1)];
+
+    expect(lapPositions(positions, laps, new Map([[1, 2]])).get(1)).toEqual([1, 1]);
   });
 });

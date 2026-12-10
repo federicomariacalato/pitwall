@@ -40,10 +40,11 @@ export function PositionsSection({ raceName, results, sessionKey, staleTime, tot
     [results],
   );
 
-  const byLap = useMemo(
-    () => (positions.data && laps.data ? lapPositions(positions.data, laps.data) : undefined),
-    [positions.data, laps.data],
-  );
+  const byLap = useMemo(() => {
+    if (!positions.data || !laps.data) return undefined;
+    const limits = new Map(results.map((result) => [Number(result.number), Number(result.laps)]));
+    return lapPositions(positions.data, laps.data, limits);
+  }, [positions.data, laps.data, results]);
 
   const rows = useMemo(
     () => (byLap ? positionRows(byLap, lines.map((line) => line.driverNumber)) : []),

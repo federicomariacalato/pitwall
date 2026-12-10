@@ -31,7 +31,11 @@ function positionAt(positions: Position[], end: number): number | null {
   return found;
 }
 
-export function lapPositions(positions: Position[], laps: Lap[]): LapPositions {
+export function lapPositions(
+  positions: Position[],
+  laps: Lap[],
+  lapLimits: Map<number, number>,
+): LapPositions {
   const result: LapPositions = new Map();
   const drivers = new Set(laps.map((lap) => lap.driver_number));
 
@@ -39,7 +43,10 @@ export function lapPositions(positions: Position[], laps: Lap[]): LapPositions {
     const own = positions
       .filter((position) => position.driver_number === driver)
       .sort((a, b) => time(a.date) - time(b.date));
-    const ends = lapEndTimes(laps.filter((lap) => lap.driver_number === driver));
+    const limit = lapLimits.get(driver) ?? Infinity;
+    const ends = lapEndTimes(
+      laps.filter((lap) => lap.driver_number === driver && lap.lap_number <= limit),
+    );
 
     const byLap: (number | null)[] = [];
     ends.forEach((end, index) => {
