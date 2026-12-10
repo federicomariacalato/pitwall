@@ -87,7 +87,7 @@ function RaceRowFrame({ race, isCompleted, isNext, children }: RaceRowFrameProps
       to={pathFor(`/race/${race.round}`)}
       className={cn(
         rowClass,
-        "transition-colors hover:border-primary/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none lg:hover:bg-secondary/60 lg:focus-visible:ring-inset",
+        "transition-colors hover:border-primary/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none lg:hover:bg-secondary/60 lg:focus-visible:ring-inset",
       )}
     >
       {children}

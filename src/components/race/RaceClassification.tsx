@@ -178,7 +178,7 @@ export function RaceClassification({ results }: RaceClassificationProps) {
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((value) => !value)}
-          className="flex min-h-12 items-center justify-center rounded-[10px] bg-secondary font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
+          className="flex min-h-12 items-center justify-center rounded-[10px] bg-secondary font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring md:hidden"
         >
           {expanded ? `Show the top ${MOBILE_ROWS}` : `Show all ${results.length} drivers`}
         </button>

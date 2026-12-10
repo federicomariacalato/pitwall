@@ -22,7 +22,7 @@ export function CalendarFilterTabs({ value, summary, onChange }: CalendarFilterT
           type="button"
           aria-pressed={value === filter}
           onClick={() => onChange(filter)}
-          className="min-h-10 rounded-lg bg-secondary px-4 text-sm font-medium transition-colors outline-none hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground"
+          className="min-h-10 rounded-lg bg-secondary px-4 text-sm font-medium transition-colors outline-none hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] focus-visible:ring-3 focus-visible:ring-ring aria-pressed:bg-primary aria-pressed:font-semibold aria-pressed:text-primary-foreground"
         >
           {label} · {summary[count]}
         </button>
