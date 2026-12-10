@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lowestPosition, positionRows } from "./positionRows";
+import { lowestPosition, positionRows, positionTableRows } from "./positionRows";
 
 describe("positionRows", () => {
   it("returns one row per lap with the position of each driver", () => {
@@ -48,5 +48,23 @@ describe("lowestPosition", () => {
 
   it("returns 1 without rows", () => {
     expect(lowestPosition([])).toBe(1);
+  });
+});
+
+describe("positionTableRows", () => {
+  it("writes one row per lap with a position for each driver", () => {
+    const rows = [
+      { lap: 1, d1: 1, d16: 2 },
+      { lap: 2, d1: 2, d16: 1 },
+    ];
+
+    expect(positionTableRows(rows, [1, 16])).toEqual([
+      ["1", "P1", "P2"],
+      ["2", "P2", "P1"],
+    ]);
+  });
+
+  it("writes a dash for a driver without a position on that lap", () => {
+    expect(positionTableRows([{ lap: 3, d1: 1 }], [1, 16])).toEqual([["3", "P1", "–"]]);
   });
 });

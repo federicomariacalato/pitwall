@@ -1,3 +1,4 @@
+import { formatLapTime } from "@/lib/lapTime";
 import type { LapTime } from "@/api/openf1/utils/lapTimes";
 
 export type LapTimeRow = { lap: number } & Record<string, number | null>;
@@ -41,4 +42,14 @@ export function lapTimeTicks(best: number, threshold: number): number[] {
   const ticks: number[] = [];
   for (let tick = start; tick <= threshold - step / 2; tick += step) ticks.push(tick);
   return [...ticks, threshold];
+}
+
+export function lapTimeTableRows(rows: LapTimeRow[], driverNumbers: number[]): string[][] {
+  return rows.map((row) => [
+    String(row.lap),
+    ...driverNumbers.map((driver) => {
+      const time = row[timeKey(driver)];
+      return typeof time === "number" ? formatLapTime(time) : "–";
+    }),
+  ]);
 }

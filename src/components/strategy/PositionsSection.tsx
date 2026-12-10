@@ -7,9 +7,11 @@ import { usePositions } from "@/api/openf1/hooks/usePositions";
 import { lapPositions } from "@/api/openf1/utils/lapPositions";
 import { lapsLed } from "@/api/openf1/utils/lapsLed";
 import { ChartSkeleton } from "@/components/ChartSkeleton";
+import { ChartTable } from "@/components/ChartTable";
+import { driverCode } from "@/api/jolpica/utils/driverName";
 import { QueryErrorState } from "@/components/QueryErrorState";
 import { PositionsLegend } from "./PositionsLegend";
-import { positionRows } from "./positionRows";
+import { positionRows, positionTableRows } from "./positionRows";
 import { RaceFacts } from "./RaceFacts";
 import { StrategyMessage } from "./StrategyMessage";
 import { StrategySection } from "./StrategySection";
@@ -79,6 +81,11 @@ export function PositionsSection({ raceName, results, sessionKey, staleTime, tot
             />
           </Suspense>
           <PositionsLegend lines={lines} />
+          <ChartTable
+            caption={`Position of the top ten finishers on every lap of the ${raceName}`}
+            headers={["Lap", ...lines.map((line) => driverCode(line.result.Driver))]}
+            rows={positionTableRows(rows, lines.map((line) => line.driverNumber))}
+          />
           <RaceFacts
             climbs={biggestClimbs(results, 2)}
             leader={lapsLed(byLap)[0]}

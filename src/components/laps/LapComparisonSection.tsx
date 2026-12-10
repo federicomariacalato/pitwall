@@ -11,6 +11,7 @@ import {
 } from "@/api/openf1/utils/lapTimes";
 import { formatLapSeconds } from "@/lib/lapTime";
 import { ChartSkeleton } from "@/components/ChartSkeleton";
+import { ChartTable } from "@/components/ChartTable";
 import { QueryErrorState } from "@/components/QueryErrorState";
 import { StrategyMessage } from "@/components/strategy/StrategyMessage";
 import { StrategySection } from "@/components/strategy/StrategySection";
@@ -19,7 +20,7 @@ import { defaultPair, lapDrivers, type DriverPair } from "./lapDrivers";
 import { lapLines } from "./lapLines";
 import { LapComparisonSkeleton } from "./LapsSkeleton";
 import { LapStats } from "./LapStats";
-import { lapTimeRows } from "./lapTimeRows";
+import { lapTimeRows, lapTimeTableRows } from "./lapTimeRows";
 
 const LapTimesChart = lazy(() => import("./LapTimesChart").then((module) => ({ default: module.LapTimesChart })));
 
@@ -93,6 +94,11 @@ export function LapComparisonSection({ raceName, results, sessionKey, staleTime 
               label={`Lap times of ${names} on every lap of the ${raceName}`}
             />
           </Suspense>
+          <ChartTable
+            caption={`Lap times of ${names} on every lap of the ${raceName}`}
+            headers={["Lap", ...comparison.lines.map((line) => line.driver.result.Driver.familyName)]}
+            rows={lapTimeTableRows(comparison.rows, comparison.lines.map((line) => line.driver.driverNumber))}
+          />
           <p className="text-[13px] text-muted-foreground">
             Laps slower than {formatLapSeconds(comparison.threshold)}, such as pit stops and other slow laps, sit on
             the dashed line at the bottom. Dotted vertical lines mark each driver's pit stops.

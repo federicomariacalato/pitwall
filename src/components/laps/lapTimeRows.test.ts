@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lapTimeRows, lapTimeTicks } from "./lapTimeRows";
+import { lapTimeRows, lapTimeTableRows, lapTimeTicks } from "./lapTimeRows";
 
 describe("lapTimeRows", () => {
   it("puts both drivers on one row per lap, with slow laps held at the threshold", () => {
@@ -47,5 +47,17 @@ describe("lapTimeTicks", () => {
   it("uses wider steps for a wider range", () => {
     expect(lapTimeTicks(70.1, 90)).toEqual([70, 75, 80, 85, 90]);
     expect(lapTimeTicks(80.4, 120)).toEqual([80, 90, 100, 110, 120]);
+  });
+});
+
+describe("lapTimeTableRows", () => {
+  it("writes the real lap time of each driver, not the value drawn on the chart", () => {
+    const rows = [{ lap: 1, d1: 104, t1: 125.4, d16: 96.201, t16: 96.201 }];
+
+    expect(lapTimeTableRows(rows, [1, 16])).toEqual([["1", "2:05.400", "1:36.201"]]);
+  });
+
+  it("writes a dash for a lap without a time", () => {
+    expect(lapTimeTableRows([{ lap: 2, d1: null, t1: null }], [1])).toEqual([["2", "–"]]);
   });
 });

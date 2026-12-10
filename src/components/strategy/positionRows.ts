@@ -28,3 +28,13 @@ export function lowestPosition(rows: PositionRow[]): number {
   }
   return lowest;
 }
+
+export function positionTableRows(rows: PositionRow[], driverNumbers: number[]): string[][] {
+  return rows.map((row) => [
+    String(row.lap),
+    ...driverNumbers.map((driver) => {
+      const position = row[driverKey(driver)];
+      return typeof position === "number" ? `P${position}` : "–";
+    }),
+  ]);
+}
