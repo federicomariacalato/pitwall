@@ -6,11 +6,16 @@ import { calendarSummary } from "@/api/jolpica/utils/calendarSummary";
 import { filterRaces } from "@/api/jolpica/utils/filterRaces";
 import { nextRace } from "@/api/jolpica/utils/nextRace";
 import { winnersByRound } from "@/api/jolpica/utils/winnersByRound";
+import { CalendarEmptyState } from "@/components/calendar/CalendarEmptyState";
 import { CalendarFilterTabs } from "@/components/calendar/CalendarFilterTabs";
 import { CalendarHeader } from "@/components/calendar/CalendarHeader";
 import { RaceList } from "@/components/calendar/RaceList";
+import { WinnersErrorNotice } from "@/components/calendar/WinnersErrorNotice";
+import { QueryErrorState } from "@/components/QueryErrorState";
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+const pageClass = "flex flex-col gap-6 md:gap-7";
 
 export function Calendar() {
   const calendar = useCalendar();
@@ -18,23 +23,47 @@ export function Calendar() {
   const [now] = useState(() => new Date());
   const [filter, setFilter] = useState<CalendarFilter>("all");
 
-  if (!calendar.data) return <CalendarHeader />;
+  if (calendar.error) {
+    return (
+      <div className={pageClass}>
+        <CalendarHeader />
+        <QueryErrorState error={calendar.error} refetch={calendar.refetch} />
+      </div>
+    );
+  }
+
+  if (calendar.isPending) {
+    return (
+      <div className={pageClass}>
+        <CalendarHeader />
+        <p role="status" className="text-sm text-muted-foreground">
+          Loading races…
+        </p>
+      </div>
+    );
+  }
 
   const races = calendar.data;
   const summary = calendarSummary(races, now);
   const winners = winnersByRound(raceWinners.data ?? []);
+  const visibleRaces = filterRaces(races, filter, now);
 
   return (
-    <div className="flex flex-col gap-6 md:gap-7">
+    <div className={pageClass}>
       <CalendarHeader season={races[0]?.season} summary={summary} />
       <CalendarFilterTabs value={filter} summary={summary} onChange={setFilter} />
-      <RaceList
-        races={filterRaces(races, filter, now)}
-        winners={winners}
-        winnersStatus={raceWinners.status}
-        nextRound={nextRace(races, now)?.round}
-        now={now}
-      />
+      {raceWinners.error && <WinnersErrorNotice refetch={raceWinners.refetch} />}
+      {visibleRaces.length === 0 ? (
+        <CalendarEmptyState filter={filter} />
+      ) : (
+        <RaceList
+          races={visibleRaces}
+          winners={winners}
+          winnersStatus={raceWinners.status}
+          nextRound={nextRace(races, now)?.round}
+          now={now}
+        />
+      )}
       <p className="text-[13px] text-muted-foreground">
         Times are shown in your local time zone ({timeZone}).
       </p>
