@@ -126,6 +126,73 @@ describe("fetchDriverStandings", () => {
   });
 });
 
+describe("fetchDriverStandings with more than one page", () => {
+  function makeStanding(index: number): DriverStanding {
+    return {
+      position: String(index + 1),
+      positionText: String(index + 1),
+      points: "0",
+      wins: "0",
+      Driver: {
+        driverId: `driver_${index}`,
+        givenName: "Driver",
+        familyName: `Number ${index}`,
+      },
+      Constructors: [],
+    };
+  }
+
+  function page(total: string, from: number, count: number) {
+    return {
+      ok: true,
+      json: async () => ({
+        MRData: {
+          total,
+          StandingsTable: {
+            season: "1953",
+            StandingsLists: [
+              {
+                season: "1953",
+                round: "9",
+                DriverStandings: Array.from({ length: count }, (_, index) =>
+                  makeStanding(from + index),
+                ),
+              },
+            ],
+          },
+        },
+      }),
+    };
+  }
+
+  it("requests the next page until every row is read", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(page("108", 0, 100))
+      .mockResolvedValueOnce(page("108", 100, 8));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await fetchDriverStandings("1953");
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      "https://api.jolpi.ca/ergast/f1/1953/driverstandings.json?limit=100&offset=100",
+    );
+    expect(result.round).toBe("9");
+    expect(result.standings).toHaveLength(108);
+    expect(result.standings[107].Driver.driverId).toBe("driver_107");
+  });
+
+  it("makes a single request when the first page has every row", async () => {
+    const fetchMock = mockFetch(page("20", 0, 20));
+
+    const result = await fetchDriverStandings("2008");
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(result.standings).toHaveLength(20);
+  });
+});
+
 describe("fetchConstructorStandings", () => {
   it("requests the given season", async () => {
     const fetchMock = mockFetch({
