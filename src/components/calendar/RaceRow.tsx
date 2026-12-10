@@ -24,7 +24,16 @@ type RaceRowProps = {
 function RaceOutcome({ race, winner, winnersStatus, isNext, now }: RaceRowProps) {
   if (!isRaceCompleted(race, now)) {
     const label = daysLabel(daysUntilRace(race, now));
-    return <span className="text-sm text-muted-foreground">{isNext ? `Next · ${label}` : label}</span>;
+
+    if (isNext) {
+      return (
+        <span className="rounded-full bg-primary px-3 py-0.5 text-[13px] font-semibold text-primary-foreground">
+          Next · {label}
+        </span>
+      );
+    }
+
+    return <span className="text-sm text-muted-foreground">{label}</span>;
   }
 
   if (winner) {
@@ -55,6 +64,7 @@ function RaceOutcome({ race, winner, winnersStatus, isNext, now }: RaceRowProps)
 type RaceRowFrameProps = {
   race: Race;
   isCompleted: boolean;
+  isNext: boolean;
   children: ReactNode;
 };
 
@@ -64,8 +74,10 @@ const rowClass = cn(
   raceGridClass,
 );
 
-function RaceRowFrame({ race, isCompleted, children }: RaceRowFrameProps) {
-  if (!isCompleted) return <div className={rowClass}>{children}</div>;
+const nextRowClass = "border-primary/50 bg-primary/8 lg:bg-primary/8";
+
+function RaceRowFrame({ race, isCompleted, isNext, children }: RaceRowFrameProps) {
+  if (!isCompleted) return <div className={cn(rowClass, isNext && nextRowClass)}>{children}</div>;
 
   return (
     <Link
@@ -81,14 +93,21 @@ function RaceRowFrame({ race, isCompleted, children }: RaceRowFrameProps) {
 }
 
 export function RaceRow(props: RaceRowProps) {
-  const { race, now } = props;
+  const { race, isNext, now } = props;
   const startsAt = sessionStart(race);
+  const isCompleted = isRaceCompleted(race, now);
   const { circuitName, Location } = race.Circuit;
 
   return (
     <li>
-      <RaceRowFrame race={race} isCompleted={isRaceCompleted(race, now)}>
-        <span className="font-heading text-[13px] font-semibold tracking-[0.14em] text-muted-foreground uppercase lg:text-2xl lg:leading-none lg:font-bold lg:tracking-normal">
+      <RaceRowFrame race={race} isCompleted={isCompleted} isNext={isNext}>
+        <span
+          className={cn(
+            "font-heading text-[13px] font-semibold tracking-[0.14em] text-muted-foreground uppercase lg:text-2xl lg:leading-none lg:font-bold lg:tracking-normal",
+            !isCompleted && "lg:text-foreground",
+            isNext && "text-primary lg:text-primary",
+          )}
+        >
           <span className="lg:hidden">Round </span>
           {race.round}
         </span>
