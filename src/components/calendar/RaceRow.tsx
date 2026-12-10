@@ -1,0 +1,70 @@
+import type { Race } from "@/api/jolpica/types/race.types";
+import type { RaceResult } from "@/api/jolpica/types/results.types";
+import { daysUntilRace } from "@/api/jolpica/utils/daysUntilRace";
+import { isRaceCompleted } from "@/api/jolpica/utils/isRaceCompleted";
+import { sessionStart } from "@/api/jolpica/utils/sessionStart";
+import { raceDayFormat, raceTimeFormat } from "@/lib/dateFormat";
+import { daysLabel } from "@/lib/daysLabel";
+import { teamColor } from "@/lib/teamColors";
+
+export type WinnersStatus = "pending" | "error" | "success";
+
+type RaceRowProps = {
+  race: Race;
+  winner?: RaceResult;
+  winnersStatus: WinnersStatus;
+  isNext: boolean;
+  now: Date;
+};
+
+function RaceOutcome({ race, winner, winnersStatus, isNext, now }: RaceRowProps) {
+  if (!isRaceCompleted(race, now)) {
+    const label = daysLabel(daysUntilRace(race, now));
+    return <span className="text-sm text-muted-foreground">{isNext ? `Next · ${label}` : label}</span>;
+  }
+
+  if (winner) {
+    return (
+      <span className="flex min-w-0 items-center gap-2.5">
+        <span
+          aria-hidden="true"
+          className="size-2.5 shrink-0 rounded-full"
+          style={{ backgroundColor: teamColor(winner.Constructor.constructorId) }}
+        />
+        <span className="font-semibold">{winner.Driver.familyName}</span>
+        <span className="truncate text-[13px] text-muted-foreground">{winner.Constructor.name}</span>
+      </span>
+    );
+  }
+
+  if (winnersStatus === "success") {
+    return <span className="text-sm text-muted-foreground">Result pending</span>;
+  }
+
+  return null;
+}
+
+export function RaceRow(props: RaceRowProps) {
+  const { race } = props;
+  const startsAt = sessionStart(race);
+  const { circuitName, Location } = race.Circuit;
+
+  return (
+    <li className="flex flex-col gap-1 rounded-xl border border-border bg-card px-4 py-3.5">
+      <span className="font-heading text-[13px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+        Round {race.round}
+      </span>
+      <span className="font-semibold">{race.raceName}</span>
+      <span className="text-[13px] text-muted-foreground">
+        {circuitName} · {Location.locality}, {Location.country}
+      </span>
+      <span className="text-sm">
+        <time dateTime={startsAt.toISOString()}>
+          {raceDayFormat.format(startsAt)} · {raceTimeFormat.format(startsAt)}
+        </time>
+        {race.Sprint && <span className="ml-2 text-xs font-semibold text-primary uppercase">Sprint</span>}
+      </span>
+      <RaceOutcome {...props} />
+    </li>
+  );
+}
