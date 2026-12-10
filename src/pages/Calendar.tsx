@@ -9,6 +9,7 @@ import { winnersByRound } from "@/api/jolpica/utils/winnersByRound";
 import { CalendarEmptyState } from "@/components/calendar/CalendarEmptyState";
 import { CalendarFilterTabs } from "@/components/calendar/CalendarFilterTabs";
 import { CalendarHeader } from "@/components/calendar/CalendarHeader";
+import { CalendarSkeleton } from "@/components/calendar/CalendarSkeleton";
 import { RaceList } from "@/components/calendar/RaceList";
 import { WinnersErrorNotice } from "@/components/calendar/WinnersErrorNotice";
 import { QueryErrorState } from "@/components/QueryErrorState";
@@ -36,9 +37,7 @@ export function Calendar() {
     return (
       <div className={pageClass}>
         <CalendarHeader />
-        <p role="status" className="text-sm text-muted-foreground">
-          Loading races…
-        </p>
+        <CalendarSkeleton />
       </div>
     );
   }
