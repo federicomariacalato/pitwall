@@ -1,10 +1,11 @@
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { RaceResult } from "@/api/jolpica/types/results.types";
 import { driverCode } from "@/api/jolpica/utils/driverName";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { teamColor } from "@/lib/teamColors";
 import { lapTicks } from "./lapTicks";
 import { driverKey, lowestPosition, type PositionRow } from "./positionRows";
+import { PositionsTooltip } from "./PositionsTooltip";
 
 export type PositionLine = {
   result: RaceResult;
@@ -73,6 +74,11 @@ export function PositionsChart({ lines, rows, label }: PositionsChartProps) {
             width={desktop ? 40 : 32}
             allowDecimals={false}
             interval={0}
+          />
+          <Tooltip
+            content={(props) => <PositionsTooltip {...props} lines={lines} />}
+            cursor={{ stroke: "var(--muted-foreground)", strokeDasharray: "3 3" }}
+            isAnimationActive={false}
           />
           {lines.map(({ result, driverNumber, dashed }) => {
             const key = driverKey(driverNumber);
