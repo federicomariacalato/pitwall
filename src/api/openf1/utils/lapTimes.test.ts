@@ -8,6 +8,7 @@ import {
   lapDurations,
   median,
   pitOutLaps,
+  restartLaps,
   slowLapThreshold,
 } from "./lapTimes";
 
@@ -134,5 +135,32 @@ describe("pitOutLaps", () => {
 
   it("reads a missing flag as no stop", () => {
     expect(pitOutLaps(driverLapTimes([{ ...lap(3, 1, 102.675), is_pit_out_lap: null }], 3, 62))).toEqual([]);
+  });
+});
+
+describe("restartLaps", () => {
+  it("returns the laps on which every driver left the pit lane, like a restart after a red flag", () => {
+    const laps = [
+      lap(1, 8, 90, false),
+      lap(16, 8, 91, true),
+      lap(1, 9, 200, true),
+      lap(16, 9, 201, true),
+      lap(1, 10, 89, false),
+      lap(16, 10, 90, false),
+    ];
+
+    expect(restartLaps(laps)).toEqual([9]);
+  });
+
+  it("ignores a lap that only one driver has", () => {
+    expect(restartLaps([lap(1, 58, 100, true)])).toEqual([]);
+  });
+});
+
+describe("pitOutLaps with restarts", () => {
+  it("leaves out the restart laps", () => {
+    const laps = [lap(16, 9, 200, true), lap(16, 25, 116.04, true)];
+
+    expect(pitOutLaps(driverLapTimes(laps, 16, 58), [9])).toEqual([25]);
   });
 });

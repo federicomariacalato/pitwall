@@ -7,6 +7,7 @@ import {
   driverLapTimes,
   lapDurations,
   pitOutLaps,
+  restartLaps,
   slowLapThreshold,
 } from "@/api/openf1/utils/lapTimes";
 import { formatLapSeconds } from "@/lib/lapTime";
@@ -42,9 +43,10 @@ export function LapComparisonSection({ raceName, results, sessionKey, staleTime 
   const comparison = useMemo(() => {
     if (!pair || !laps.data) return undefined;
     const allLaps = laps.data;
+    const restarts = restartLaps(allLaps);
     const lines = lapLines(drivers, pair).map((line) => {
       const times = driverLapTimes(allLaps, line.driver.driverNumber, Number(line.driver.result.laps));
-      return { ...line, times, pitLaps: pitOutLaps(times) };
+      return { ...line, times, pitLaps: pitOutLaps(times, restarts) };
     });
     const allTimes = lines.flatMap((line) => line.times);
     const threshold = slowLapThreshold(allTimes);

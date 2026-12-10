@@ -63,6 +63,19 @@ export function averageLap(durations: number[], threshold: number): number | und
   return counted.reduce((sum, duration) => sum + duration, 0) / counted.length;
 }
 
-export function pitOutLaps(times: LapTime[]): number[] {
-  return times.filter(({ pitOut }) => pitOut).map(({ lap }) => lap);
+export function restartLaps(laps: Lap[]): number[] {
+  const byLap = new Map<number, boolean[]>();
+  for (const lap of laps) {
+    const exits = byLap.get(lap.lap_number) ?? [];
+    exits.push(lap.is_pit_out_lap === true);
+    byLap.set(lap.lap_number, exits);
+  }
+  return [...byLap]
+    .filter(([, exits]) => exits.length > 1 && exits.every(Boolean))
+    .map(([lap]) => lap)
+    .sort((a, b) => a - b);
+}
+
+export function pitOutLaps(times: LapTime[], restarts: number[] = []): number[] {
+  return times.filter(({ pitOut, lap }) => pitOut && !restarts.includes(lap)).map(({ lap }) => lap);
 }
