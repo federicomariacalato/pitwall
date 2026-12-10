@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { sectionTitleClass } from "@/components/race/raceText";
+import { sectionTitleClass } from "./raceText";
 
 type StrategySectionProps = {
   title: string;

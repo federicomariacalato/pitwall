@@ -3,7 +3,7 @@ import { useRaceSession } from "@/api/openf1/hooks/useRaceSession";
 import { OPENF1_FIRST_SEASON } from "@/api/openf1/utils/raceSession";
 import { QueryErrorState } from "@/components/QueryErrorState";
 import { LapComparisonSection } from "@/components/laps/LapComparisonSection";
-import { StrategyMessage } from "@/components/strategy/StrategyMessage";
+import { StrategyMessage } from "@/components/race/StrategyMessage";
 import { WeatherSection } from "@/components/weather/WeatherSection";
 import type { RaceOutletContext } from "./Race";
 

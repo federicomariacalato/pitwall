@@ -13,8 +13,8 @@ import { QueryErrorState } from "@/components/QueryErrorState";
 import { PositionsLegend } from "./PositionsLegend";
 import { positionRows, positionTableRows } from "./positionRows";
 import { RaceFacts } from "./RaceFacts";
-import { StrategyMessage } from "./StrategyMessage";
-import { StrategySection } from "./StrategySection";
+import { StrategyMessage } from "@/components/race/StrategyMessage";
+import { StrategySection } from "@/components/race/StrategySection";
 import { PositionsSkeleton } from "./StrategySkeleton";
 
 const PositionsChart = lazy(() => import("./PositionsChart").then((module) => ({ default: module.PositionsChart })));
