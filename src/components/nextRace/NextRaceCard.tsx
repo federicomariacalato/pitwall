@@ -32,7 +32,13 @@ function NextRaceSkeleton() {
   );
 }
 
-function SeasonFinished() {
+type SeasonNoticeProps = {
+  eyebrow: string;
+  title: string;
+  description: string;
+};
+
+function SeasonNotice({ eyebrow, title, description }: SeasonNoticeProps) {
   return (
     <Card className={bannerClass}>
       <div className="ml-(--card-spacing) flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary md:size-11 max-sm:hidden">
@@ -40,14 +46,12 @@ function SeasonFinished() {
       </div>
       <CardHeader className="min-w-0 flex-1 gap-0.5 px-0 max-sm:px-(--card-spacing)">
         <p className="font-heading text-xs font-semibold tracking-[0.2em] text-primary uppercase">
-          Season complete
+          {eyebrow}
         </p>
         <CardTitle className="font-heading text-xl leading-tight font-bold tracking-wide uppercase">
-          Season finished
+          {title}
         </CardTitle>
-        <CardDescription>
-          No more races on the calendar. See you next season.
-        </CardDescription>
+        <CardDescription>{description}</CardDescription>
       </CardHeader>
     </Card>
   );
@@ -62,9 +66,27 @@ export function NextRaceCard() {
 
   if (isPending) return <NextRaceSkeleton />;
 
+  if (data.length === 0) {
+    return (
+      <SeasonNotice
+        eyebrow="New season"
+        title="Calendar coming soon"
+        description="The calendar of the new season isn't out yet."
+      />
+    );
+  }
+
   const race = nextRace(data, now);
 
-  if (!race) return <SeasonFinished />;
+  if (!race) {
+    return (
+      <SeasonNotice
+        eyebrow="Season complete"
+        title="Season finished"
+        description="No more races on the calendar. See you next season."
+      />
+    );
+  }
 
   return <NextRaceContent race={race} />;
 }
