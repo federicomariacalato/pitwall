@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import type { RaceResult } from "@/api/jolpica/types/results.types";
 import { biggestClimbs } from "@/api/jolpica/utils/biggestClimbs";
 import { isSecondDriver } from "@/api/jolpica/utils/teammates";
@@ -6,14 +6,16 @@ import { useLaps } from "@/api/openf1/hooks/useLaps";
 import { usePositions } from "@/api/openf1/hooks/usePositions";
 import { lapPositions } from "@/api/openf1/utils/lapPositions";
 import { lapsLed } from "@/api/openf1/utils/lapsLed";
+import { ChartSkeleton } from "@/components/ChartSkeleton";
 import { QueryErrorState } from "@/components/QueryErrorState";
-import { PositionsChart } from "./PositionsChart";
 import { PositionsLegend } from "./PositionsLegend";
 import { positionRows } from "./positionRows";
 import { RaceFacts } from "./RaceFacts";
 import { StrategyMessage } from "./StrategyMessage";
 import { StrategySection } from "./StrategySection";
 import { PositionsSkeleton } from "./StrategySkeleton";
+
+const PositionsChart = lazy(() => import("./PositionsChart").then((module) => ({ default: module.PositionsChart })));
 
 const POSITION_DRIVERS = 10;
 
@@ -69,11 +71,13 @@ export function PositionsSection({ raceName, results, sessionKey, staleTime, tot
         <StrategyMessage title="No position data">OpenF1 has no lap positions for this race yet.</StrategyMessage>
       ) : (
         <>
-          <PositionsChart
-            lines={lines}
-            rows={rows}
-            label={`Position of the top ten finishers on every lap of the ${raceName}`}
-          />
+          <Suspense fallback={<ChartSkeleton className="h-65 md:h-98" />}>
+            <PositionsChart
+              lines={lines}
+              rows={rows}
+              label={`Position of the top ten finishers on every lap of the ${raceName}`}
+            />
+          </Suspense>
           <PositionsLegend lines={lines} />
           <RaceFacts
             climbs={biggestClimbs(results, 2)}

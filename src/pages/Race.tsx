@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Outlet, useParams } from "react-router-dom";
 import { useCalendar } from "@/api/jolpica/hooks/useCalendar";
 import { useRaceResults } from "@/api/jolpica/hooks/useRaceResults";
@@ -6,6 +6,7 @@ import type { RaceWithResults } from "@/api/jolpica/types/results.types";
 import { missingRace } from "@/api/jolpica/utils/missingRace";
 import { raceOfRound } from "@/api/jolpica/utils/raceOfRound";
 import { LAST_ROUND, parseRound } from "@/api/jolpica/utils/round";
+import { ChartSkeleton } from "@/components/ChartSkeleton";
 import { QueryErrorState } from "@/components/QueryErrorState";
 import { MissingRaceMessage } from "@/components/race/MissingRaceMessage";
 import { RaceHeader } from "@/components/race/RaceHeader";
@@ -72,7 +73,9 @@ export function Race() {
     <div className={pageClass}>
       <RaceHeader race={scheduled ?? race} laps={race.Results[0]?.laps} />
       <RaceTabs round={round} />
-      <Outlet context={{ race } satisfies RaceOutletContext} />
+      <Suspense fallback={<ChartSkeleton className="h-65 md:h-98" />}>
+        <Outlet context={{ race } satisfies RaceOutletContext} />
+      </Suspense>
     </div>
   );
 }

@@ -1,13 +1,15 @@
+import { lazy } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Layout } from "./components/layout/Layout";
 import { Home } from "./pages/Home";
 import { Calendar } from "./pages/Calendar";
 import { Standings } from "./pages/Standings";
 import { Race } from "./pages/Race";
-import { RaceLaps } from "./pages/RaceLaps";
 import { RaceResults } from "./pages/RaceResults";
-import { RaceStrategy } from "./pages/RaceStrategy";
 import { NotFound } from "./pages/NotFound";
+
+const RaceStrategy = lazy(() => import("./pages/RaceStrategy").then((module) => ({ default: module.RaceStrategy })));
+const RaceLaps = lazy(() => import("./pages/RaceLaps").then((module) => ({ default: module.RaceLaps })));
 
 function App() {
   return (

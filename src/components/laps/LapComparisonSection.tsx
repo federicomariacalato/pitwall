@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import type { RaceResult } from "@/api/jolpica/types/results.types";
 import { useLaps } from "@/api/openf1/hooks/useLaps";
 import {
@@ -10,6 +10,7 @@ import {
   slowLapThreshold,
 } from "@/api/openf1/utils/lapTimes";
 import { formatLapSeconds } from "@/lib/lapTime";
+import { ChartSkeleton } from "@/components/ChartSkeleton";
 import { QueryErrorState } from "@/components/QueryErrorState";
 import { StrategyMessage } from "@/components/strategy/StrategyMessage";
 import { StrategySection } from "@/components/strategy/StrategySection";
@@ -19,7 +20,8 @@ import { lapLines } from "./lapLines";
 import { LapComparisonSkeleton } from "./LapsSkeleton";
 import { LapStats } from "./LapStats";
 import { lapTimeRows } from "./lapTimeRows";
-import { LapTimesChart } from "./LapTimesChart";
+
+const LapTimesChart = lazy(() => import("./LapTimesChart").then((module) => ({ default: module.LapTimesChart })));
 
 type LapComparisonSectionProps = {
   raceName: string;
@@ -82,13 +84,15 @@ export function LapComparisonSection({ raceName, results, sessionKey, staleTime 
         <StrategyMessage title="No lap times">OpenF1 has no lap times for this race yet.</StrategyMessage>
       ) : (
         <>
-          <LapTimesChart
-            lines={comparison.lines}
-            rows={comparison.rows}
-            best={comparison.best}
-            threshold={comparison.threshold}
-            label={`Lap times of ${names} on every lap of the ${raceName}`}
-          />
+          <Suspense fallback={<ChartSkeleton className="h-65 md:h-90" />}>
+            <LapTimesChart
+              lines={comparison.lines}
+              rows={comparison.rows}
+              best={comparison.best}
+              threshold={comparison.threshold}
+              label={`Lap times of ${names} on every lap of the ${raceName}`}
+            />
+          </Suspense>
           <p className="text-[13px] text-muted-foreground">
             Laps slower than {formatLapSeconds(comparison.threshold)}, such as pit stops and other slow laps, sit on
             the dashed line at the bottom. Dotted vertical lines mark each driver's pit stops.
