@@ -9,7 +9,7 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
-import { sessionStart } from "@/api/jolpica/utils/sessionStart";
+import { sessionDay } from "@/api/jolpica/utils/sessionLabels";
 import { Link } from "react-router-dom";
 import { driverName } from "@/api/jolpica/utils/driverName";
 import { podium } from "@/api/jolpica/utils/podium";
@@ -27,11 +27,6 @@ type LastRaceContentProps = {
 type PodiumRowProps = {
   result: RaceResult;
 };
-
-const startFormat = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-});
 
 function PodiumRow({ result }: PodiumRowProps) {
   const isWinner = result.position === "1";
@@ -72,7 +67,6 @@ function PodiumRow({ result }: PodiumRowProps) {
 
 export function LastRaceContent({ race, season, label }: LastRaceContentProps) {
   const resultsPath = seasonPath("/race/last", season);
-  const startsAt = sessionStart(race);
 
   return (
     <Card className={sectionClass}>
@@ -88,7 +82,7 @@ export function LastRaceContent({ race, season, label }: LastRaceContentProps) {
             <span className="max-md:hidden">{race.Circuit.circuitName}</span>
             <span className="md:hidden">{race.Circuit.Location.locality}</span>
             {" · "}
-            {startFormat.format(startsAt)} · {race.Results[0].laps} laps
+            {sessionDay(race, "short")} · {race.Results[0].laps} laps
           </CardDescription>
         </div>
         <Link

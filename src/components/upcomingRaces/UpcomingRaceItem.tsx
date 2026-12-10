@@ -1,7 +1,6 @@
 import type { Race } from "@/api/jolpica/types/race.types";
-import { sessionStart } from "@/api/jolpica/utils/sessionStart";
+import { sessionStartLabel } from "@/api/jolpica/utils/sessionLabels";
 import { daysUntilRace } from "@/api/jolpica/utils/daysUntilRace";
-import { startFormat } from "@/lib/dateFormat";
 import { daysLabel } from "@/lib/daysLabel";
 
 type UpcomingRaceItemProps = {
@@ -10,7 +9,6 @@ type UpcomingRaceItemProps = {
 };
 
 export function UpcomingRaceItem({ race, now }: UpcomingRaceItemProps) {
-  const startsAt = sessionStart(race);
   const { Location } = race.Circuit;
 
   return (
@@ -32,7 +30,7 @@ export function UpcomingRaceItem({ race, now }: UpcomingRaceItemProps) {
           <span className="max-md:hidden">, {Location.country}</span>
         </span>
         <span className="md:hidden">{" · "}</span>
-        <span>{startFormat.format(startsAt)}</span>
+        <span>{sessionStartLabel(race)}</span>
       </p>
     </li>
   );

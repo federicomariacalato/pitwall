@@ -8,8 +8,8 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { useCountdown } from "@/hooks/useCountdown";
+import { sessionStartLabel } from "@/api/jolpica/utils/sessionLabels";
 import { sessionStart } from "@/api/jolpica/utils/sessionStart";
-import { startFormat } from "@/lib/dateFormat";
 import { cn } from "@/lib/utils";
 import { bannerClass } from "../bannerClass";
 
@@ -67,7 +67,7 @@ export function NextRaceContent({ race }: NextRaceContentProps) {
         </CardTitle>
         <CardDescription className="truncate">
           {Location.locality}, {Location.country} ·{" "}
-          {startFormat.format(startsAt)}
+          {sessionStartLabel(race)}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid shrink-0 grid-cols-4 gap-2 sm:flex sm:gap-5 sm:pl-0">

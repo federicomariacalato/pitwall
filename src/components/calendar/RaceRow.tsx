@@ -4,8 +4,7 @@ import type { Race } from "@/api/jolpica/types/race.types";
 import type { RaceResult } from "@/api/jolpica/types/results.types";
 import { daysUntilRace } from "@/api/jolpica/utils/daysUntilRace";
 import { isRaceCompleted } from "@/api/jolpica/utils/isRaceCompleted";
-import { sessionStart } from "@/api/jolpica/utils/sessionStart";
-import { raceDayFormat, raceTimeFormat } from "@/lib/dateFormat";
+import { sessionDateTime, sessionDay, sessionTime } from "@/api/jolpica/utils/sessionLabels";
 import { daysLabel } from "@/lib/daysLabel";
 import { teamColor } from "@/lib/teamColors";
 import { cn } from "@/lib/utils";
@@ -101,7 +100,7 @@ function RaceRowFrame({ race, isCompleted, isNext, children }: RaceRowFrameProps
 
 export function RaceRow(props: RaceRowProps) {
   const { race, isNext, now } = props;
-  const startsAt = sessionStart(race);
+  const time = sessionTime(race);
   const isCompleted = isRaceCompleted(race, now);
   const { circuitName, Location } = race.Circuit;
 
@@ -127,13 +126,20 @@ export function RaceRow(props: RaceRowProps) {
           </span>
         </span>
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm lg:contents">
-          <time dateTime={startsAt.toISOString()} className="contents">
-            <span className="font-medium lg:text-base">{raceDayFormat.format(startsAt)}</span>
-            <span aria-hidden="true" className="text-muted-foreground lg:hidden">
-              ·
-            </span>
-            <span className="text-muted-foreground tabular-nums lg:text-base">
-              {raceTimeFormat.format(startsAt)}
+          <time dateTime={sessionDateTime(race)} className="contents">
+            <span className="font-medium lg:text-base">{sessionDay(race)}</span>
+            {time && (
+              <span aria-hidden="true" className="text-muted-foreground lg:hidden">
+                ·
+              </span>
+            )}
+            <span className={cn("text-muted-foreground tabular-nums lg:text-base", !time && "max-lg:hidden")}>
+              {time ?? (
+                <>
+                  <span aria-hidden="true">–</span>
+                  <span className="sr-only">No start time</span>
+                </>
+              )}
             </span>
           </time>
           <span className="lg:min-h-px">
