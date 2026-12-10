@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { RaceResult } from "@/api/jolpica/types/results.types";
 import { driverCode, driverName } from "@/api/jolpica/utils/driverName";
 import { fastestLap } from "@/api/jolpica/utils/fastestLap";
@@ -47,6 +48,8 @@ function GridChange({ result }: { result: RaceResult }) {
   );
 }
 
+const MOBILE_ROWS = 10;
+
 type RaceClassificationProps = {
   results: RaceResult[];
 };
@@ -54,6 +57,8 @@ type RaceClassificationProps = {
 export function RaceClassification({ results }: RaceClassificationProps) {
   const winnerLaps = results[0]?.laps ?? "0";
   const fastest = fastestLap(results);
+  const [expanded, setExpanded] = useState(false);
+  const collapsible = results.length > MOBILE_ROWS;
 
   return (
     <section className="flex flex-col gap-3 md:gap-4">
@@ -63,7 +68,7 @@ export function RaceClassification({ results }: RaceClassificationProps) {
           <caption className="sr-only">Race classification</caption>
           <thead>
             <tr className={headRowClass}>
-              <th scope="col" className={cn(headCellClass, firstCellClass, "w-14 md:w-16")}>
+              <th scope="col" className={cn(headCellClass, firstCellClass, "w-11 md:w-16")}>
                 Pos
               </th>
               <th scope="col" className={headCellClass}>
@@ -90,12 +95,15 @@ export function RaceClassification({ results }: RaceClassificationProps) {
             </tr>
           </thead>
           <tbody>
-            {results.map((result) => {
+            {results.map((result, index) => {
               const classified = isClassified(result);
               const isFastest = result === fastest;
 
               return (
-                <tr key={`${result.position}-${result.Driver.driverId}`} className={rowClass}>
+                <tr
+                  key={`${result.position}-${result.Driver.driverId}`}
+                  className={cn(rowClass, !expanded && index >= MOBILE_ROWS && "max-md:hidden")}
+                >
                   <td
                     className={cn(
                       cellClass,
@@ -122,7 +130,7 @@ export function RaceClassification({ results }: RaceClassificationProps) {
                         {driverCode(result.Driver)}
                       </span>
                     </span>
-                    <span className="block truncate pl-5 text-[13px] text-muted-foreground lg:hidden">
+                    <span className="hidden truncate pl-5 text-[13px] text-muted-foreground md:block lg:hidden">
                       {result.Constructor.name}
                     </span>
                   </th>
@@ -165,6 +173,16 @@ export function RaceClassification({ results }: RaceClassificationProps) {
           </tbody>
         </table>
       </div>
+      {collapsible && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+          className="flex min-h-12 items-center justify-center rounded-[10px] bg-secondary font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:hidden"
+        >
+          {expanded ? `Show the top ${MOBILE_ROWS}` : `Show all ${results.length} drivers`}
+        </button>
+      )}
       <p className="text-[13px] text-muted-foreground max-md:hidden">
         ▲ ▼ show positions gained or lost against the starting grid. The fastest lap of the race is in
         purple.
