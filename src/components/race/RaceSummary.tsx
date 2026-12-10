@@ -3,6 +3,7 @@ import type { RaceResult } from "@/api/jolpica/types/results.types";
 import { driverName } from "@/api/jolpica/utils/driverName";
 import { fastestLap } from "@/api/jolpica/utils/fastestLap";
 import { lapsLabel, retirements } from "@/api/jolpica/utils/raceOutcome";
+import { joinUnique, raceWinners, uniqueDrivers } from "@/api/jolpica/utils/sharedDrives";
 import { cn } from "@/lib/utils";
 import { labelClass } from "./raceText";
 
@@ -35,16 +36,18 @@ type RaceSummaryProps = {
 
 export function RaceSummary({ results }: RaceSummaryProps) {
   const winner = results[0];
+  const winners = raceWinners(results);
   const fastest = fastestLap(results);
-  const retired = retirements(results);
+  const retired = uniqueDrivers(retirements(results));
+  const drivers = uniqueDrivers(results);
 
   return (
     <div className="grid grid-cols-2 gap-2.5 md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] md:gap-4">
       {winner && (
         <SummaryCard
           label="Winner"
-          value={driverName(winner.Driver)}
-          detail={`${winner.Constructor.name}${winner.grid === "1" ? " · from pole" : ""}`}
+          value={joinUnique(winners.map((shared) => driverName(shared.Driver)))}
+          detail={`${joinUnique(winners.map((shared) => shared.Constructor.name))}${winner.grid === "1" ? " · from pole" : ""}`}
           className="max-md:hidden"
         />
       )}
@@ -66,7 +69,7 @@ export function RaceSummary({ results }: RaceSummaryProps) {
       />
       <SummaryCard
         label="Retirements"
-        value={`${retired.length} of ${results.length}`}
+        value={`${retired.length} of ${drivers.length}`}
         detail={
           retired.length > 0
             ? retired.map((result) => result.Driver.familyName).join(", ")
