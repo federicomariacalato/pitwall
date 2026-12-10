@@ -10,7 +10,6 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
-import { useSeason } from "@/hooks/useSeason";
 
 
 function LastRaceSkeleton() {
@@ -50,11 +49,11 @@ function NoRaceYet() {
 }
 
 type LastRaceCardProps = {
-  isFinal: boolean;
+  season: string;
+  label: string;
 };
 
-export function LastRaceCard({ isFinal }: LastRaceCardProps) {
-  const { season } = useSeason();
+export function LastRaceCard({ season, label }: LastRaceCardProps) {
   const { data: race, isPending, error, refetch } = useRaceResults(season, LAST_ROUND);
 
   if (error) return <QueryErrorState error={error} refetch={refetch} />;
@@ -63,5 +62,5 @@ export function LastRaceCard({ isFinal }: LastRaceCardProps) {
 
   if (!race) return <NoRaceYet />;
 
-  return <LastRaceContent race={race} isFinal={isFinal} />;
+  return <LastRaceContent race={race} season={season} label={label} />;
 }

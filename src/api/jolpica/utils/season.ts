@@ -23,6 +23,10 @@ export function withSeason(params: URLSearchParams, season: string): URLSearchPa
   return next;
 }
 
+export function previousSeason(now: Date): string {
+  return String(now.getUTCFullYear() - 1);
+}
+
 export function isPastSeason(season: string, now: Date): boolean {
   return season !== CURRENT_SEASON && Number(season) < now.getFullYear();
 }

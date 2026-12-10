@@ -16,11 +16,12 @@ import { podium } from "@/api/jolpica/utils/podium";
 import { cn } from "@/lib/utils";
 import { teamColor } from "@/lib/teamColors";
 import { sectionClass } from "../sectionClass";
-import { useSeason } from "@/hooks/useSeason";
+import { seasonPath } from "@/api/jolpica/utils/season";
 
 type LastRaceContentProps = {
   race: RaceWithResults;
-  isFinal: boolean;
+  season: string;
+  label: string;
 };
 
 type PodiumRowProps = {
@@ -69,8 +70,8 @@ function PodiumRow({ result }: PodiumRowProps) {
   );
 }
 
-export function LastRaceContent({ race, isFinal }: LastRaceContentProps) {
-  const { pathFor } = useSeason();
+export function LastRaceContent({ race, season, label }: LastRaceContentProps) {
+  const resultsPath = seasonPath("/race/last", season);
   const startsAt = sessionStart(race);
 
   return (
@@ -78,7 +79,7 @@ export function LastRaceContent({ race, isFinal }: LastRaceContentProps) {
       <CardHeader className="flex items-end justify-between gap-4 px-0 md:px-(--card-spacing)">
         <div className="flex min-w-0 flex-col gap-1">
           <p className="font-heading text-xs font-semibold tracking-[0.2em] text-primary uppercase">
-            {isFinal ? "Final race" : "Last race"} · Round {race.round}
+            {label} · Round {race.round}
           </p>
           <CardTitle className="font-heading text-[28px] leading-[1.05] font-bold tracking-wide uppercase md:text-[32px]">
             {race.raceName}
@@ -91,7 +92,7 @@ export function LastRaceContent({ race, isFinal }: LastRaceContentProps) {
           </CardDescription>
         </div>
         <Link
-          to={pathFor("/race/last")}
+          to={resultsPath}
           className="text-sm font-medium whitespace-nowrap text-primary hover:underline max-md:hidden"
         >
           Full results →
@@ -105,7 +106,7 @@ export function LastRaceContent({ race, isFinal }: LastRaceContentProps) {
         </ol>
       </CardContent>
       <Link
-        to={pathFor("/race/last")}
+        to={resultsPath}
         className="flex min-h-12 items-center justify-center rounded-[10px] bg-secondary font-semibold text-primary md:hidden"
       >
         Full race details →

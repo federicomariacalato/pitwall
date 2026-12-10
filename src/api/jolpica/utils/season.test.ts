@@ -5,6 +5,7 @@ import {
   isPastSeason,
   isValidSeason,
   parseSeason,
+  previousSeason,
   seasonPath,
   seasonStaleTime,
   withSeason,
@@ -81,6 +82,13 @@ describe("withSeason", () => {
 
     withSeason(params, "1950");
     expect(params.get("season")).toBe("2008");
+  });
+});
+
+describe("previousSeason", () => {
+  it("returns the year before the one Jolpica calls current", () => {
+    expect(previousSeason(new Date("2027-01-15T12:00:00Z"))).toBe("2026");
+    expect(previousSeason(new Date("2026-12-31T23:30:00Z"))).toBe("2025");
   });
 });
 

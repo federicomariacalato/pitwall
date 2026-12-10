@@ -5,13 +5,15 @@ import { teamColor } from "@/lib/teamColors";
 import { QueryErrorState } from "../QueryErrorState";
 import { StandingBar } from "./StandingBar";
 import { StandingsSection } from "./StandingsSection";
-import { useSeason } from "@/hooks/useSeason";
 
 const rowClass =
   "grid grid-cols-[18px_44px_minmax(0,1fr)_40px] items-center gap-2.5 md:grid-cols-[22px_52px_minmax(0,1fr)_44px] md:gap-3";
 
-export function DriverStandingsList() {
-  const { season } = useSeason();
+type DriverStandingsListProps = {
+  season: string;
+};
+
+export function DriverStandingsList({ season }: DriverStandingsListProps) {
   const { data, error, isPending, refetch } = useDriverStandings(season);
 
   if (error) return <QueryErrorState error={error} refetch={refetch} />;
