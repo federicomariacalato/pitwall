@@ -1,9 +1,6 @@
-import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { sessionStart } from "@/api/jolpica/utils/sessionStart";
-import { useRaceSessions } from "@/api/openf1/hooks/useRaceSessions";
-import { raceDataStaleTime } from "@/api/openf1/utils/raceDataStaleTime";
-import { findRaceSessionKey, hasOpenF1Data, OPENF1_FIRST_SEASON } from "@/api/openf1/utils/raceSession";
+import { useRaceSession } from "@/api/openf1/hooks/useRaceSession";
+import { OPENF1_FIRST_SEASON } from "@/api/openf1/utils/raceSession";
 import { QueryErrorState } from "@/components/QueryErrorState";
 import { PositionsSection } from "@/components/strategy/PositionsSection";
 import { StrategyMessage } from "@/components/strategy/StrategyMessage";
@@ -14,11 +11,7 @@ const pageClass = "flex flex-col gap-7 md:gap-8";
 
 export function RaceStrategy() {
   const { race } = useOutletContext<RaceOutletContext>();
-  const [now] = useState(() => new Date());
-  const available = hasOpenF1Data(race.season);
-  const sessions = useRaceSessions(race.season, available);
-  const sessionKey = findRaceSessionKey(sessions.data ?? [], race.date);
-  const staleTime = raceDataStaleTime(sessionStart(race), now);
+  const { available, sessions, sessionKey, staleTime } = useRaceSession(race);
   const results = race.Results;
   const totalLaps = Number(results[0]?.laps ?? 0);
 
