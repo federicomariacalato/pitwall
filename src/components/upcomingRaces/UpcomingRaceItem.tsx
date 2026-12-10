@@ -1,22 +1,16 @@
 import type { Race } from "@/api/jolpica/types/race.types";
 import { sessionStart } from "@/api/jolpica/utils/sessionStart";
-import { getTimeLeft } from "@/lib/countdown";
+import { daysUntilRace } from "@/api/jolpica/utils/daysUntilRace";
 import { startFormat } from "@/lib/dateFormat";
+import { daysLabel } from "@/lib/daysLabel";
 
 type UpcomingRaceItemProps = {
   race: Race;
   now: Date;
 };
 
-function daysLabel(days: number): string {
-  if (days === 0) return "in less than a day";
-  if (days === 1) return "in 1 day";
-  return `in ${days} days`;
-}
-
 export function UpcomingRaceItem({ race, now }: UpcomingRaceItemProps) {
   const startsAt = sessionStart(race);
-  const { days } = getTimeLeft(startsAt, now);
   const { Location } = race.Circuit;
 
   return (
@@ -26,7 +20,7 @@ export function UpcomingRaceItem({ race, now }: UpcomingRaceItemProps) {
           Round {race.round}
         </span>
         <span className="text-[13px] font-medium text-muted-foreground">
-          {daysLabel(days)}
+          {daysLabel(daysUntilRace(race, now))}
         </span>
       </div>
       <h3 className="font-heading text-[22px] leading-[1.1] font-bold tracking-wide uppercase md:text-2xl">
