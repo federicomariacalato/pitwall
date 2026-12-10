@@ -11,10 +11,13 @@ import {
   slowLapThreshold,
 } from "@/api/openf1/utils/lapTimes";
 import { formatLapSeconds } from "@/lib/lapTime";
+import { QueryErrorState } from "@/components/QueryErrorState";
+import { StrategyMessage } from "@/components/strategy/StrategyMessage";
 import { StrategySection } from "@/components/strategy/StrategySection";
 import { DriverPicker } from "./DriverPicker";
 import { defaultPair, lapDrivers, type DriverPair } from "./lapDrivers";
 import { lapLines } from "./lapLines";
+import { LapComparisonSkeleton } from "./LapsSkeleton";
 import { LapStats } from "./LapStats";
 import { lapTimeRows } from "./lapTimeRows";
 import { LapTimesChart } from "./LapTimesChart";
@@ -63,6 +66,13 @@ export function LapComparisonSection({ raceName, results, sessionKey, staleTime 
     };
   }, [drivers, pair, laps.data, pitStops.data]);
 
+  const error = laps.error ?? pitStops.error;
+
+  function retry() {
+    if (laps.error) laps.refetch();
+    if (pitStops.error) pitStops.refetch();
+  }
+
   const names = comparison?.lines.map((line) => line.driver.result.Driver.familyName).join(" and ");
 
   return (
@@ -75,7 +85,13 @@ export function LapComparisonSection({ raceName, results, sessionKey, staleTime 
         )
       }
     >
-      {comparison && (
+      {error ? (
+        <QueryErrorState error={error} refetch={retry} />
+      ) : !laps.data || !pitStops.data ? (
+        <LapComparisonSkeleton />
+      ) : !comparison ? (
+        <StrategyMessage title="No lap times">OpenF1 has no lap times for this race yet.</StrategyMessage>
+      ) : (
         <>
           <LapTimesChart
             lines={comparison.lines}
