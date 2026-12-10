@@ -6,6 +6,6 @@ export function useCalendar(season: string) {
   return useQuery({
     queryKey: ["jolpica", "calendar", season],
     queryFn: ({ signal }) => fetchCalendar(season, signal),
-    staleTime: seasonStaleTime(season, new Date()),
+    staleTime: () => seasonStaleTime(season, new Date()),
   });
 }

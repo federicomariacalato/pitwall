@@ -6,6 +6,6 @@ export function useDriverStandings(season: string) {
   return useQuery({
     queryKey: ["jolpica", "driverStandings", season],
     queryFn: ({ signal }) => fetchDriverStandings(season, signal),
-    staleTime: seasonStaleTime(season, new Date()),
+    staleTime: () => seasonStaleTime(season, new Date()),
   });
 }

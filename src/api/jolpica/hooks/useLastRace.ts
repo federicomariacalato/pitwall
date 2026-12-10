@@ -6,6 +6,6 @@ export function useLastRace(season: string) {
   return useQuery({
     queryKey: ["jolpica", "lastRace", season],
     queryFn: ({ signal }) => fetchLastRace(season, signal),
-    staleTime: seasonStaleTime(season, new Date()),
+    staleTime: () => seasonStaleTime(season, new Date()),
   });
 }
