@@ -35,13 +35,3 @@ npm run test       # watch mode
 npm run test:run   # single run
 npm run lint
 ```
-
-## Roadmap
-
-- [ ] Phase 0 · Setup and first deploy
-- [ ] Phase 1 · Calendar, countdown and next Grand Prix
-- [ ] Phase 2 · Driver and constructor standings
-- [ ] Phase 3 · Race page: results and podium
-- [ ] Phase 4 · Tyre strategy and lap-by-lap positions
-- [ ] Phase 5 · Lap time comparison and weather
-- [ ] Phase 6 · Mobile, accessibility, performance
