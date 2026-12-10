@@ -14,7 +14,9 @@ export type Constructor = {
 };
 
 export type RaceResult = {
+  number: string;
   position: string;
+  positionText: string;
   points: string;
   grid: string;
   laps: string;

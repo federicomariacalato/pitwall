@@ -4,6 +4,34 @@ import type {
   RaceWithResults,
 } from "../types/results.types";
 
+const PAGE_SIZE = 100;
+
+export async function fetchRaceResults(
+  season: string,
+  round: string,
+  signal?: AbortSignal,
+): Promise<RaceWithResults | undefined> {
+  const path = `/${season}/${round}/results.json?limit=${PAGE_SIZE}`;
+  const data = await jolpicaFetch<RaceResultsResponse>(path, signal);
+  const race = data.MRData.RaceTable.Races[0];
+  if (!race) return undefined;
+
+  const total = Number(data.MRData.total);
+  const results = [...race.Results];
+
+  while (results.length < total) {
+    const page = await jolpicaFetch<RaceResultsResponse>(
+      `${path}&offset=${results.length}`,
+      signal,
+    );
+    const rows = page.MRData.RaceTable.Races[0]?.Results ?? [];
+    if (rows.length === 0) break;
+    results.push(...rows);
+  }
+
+  return { ...race, Results: results };
+}
+
 export async function fetchLastRace(
   season: string,
   signal?: AbortSignal,
