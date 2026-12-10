@@ -29,3 +29,9 @@ export function seasonStaleTime(season: string, now: Date): number {
 export function seasonPath(path: string, season: string): string {
   return season === CURRENT_SEASON ? path : `${path}?${SEASON_PARAM}=${season}`;
 }
+
+export const CONSTRUCTORS_FIRST_SEASON = 1958;
+
+export function hasConstructorsChampionship(season: string): boolean {
+  return season === CURRENT_SEASON || Number(season) >= CONSTRUCTORS_FIRST_SEASON;
+}

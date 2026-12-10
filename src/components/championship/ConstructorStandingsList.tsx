@@ -5,8 +5,10 @@ import { QueryErrorState } from "../QueryErrorState";
 import { StandingBar } from "./StandingBar";
 import { StandingsSection } from "./StandingsSection";
 import { useSeason } from "@/hooks/useSeason";
-
-const CONSTRUCTORS_FIRST_SEASON = 1958;
+import {
+  CONSTRUCTORS_FIRST_SEASON,
+  hasConstructorsChampionship,
+} from "@/api/jolpica/utils/season";
 
 const rowClass =
   "grid grid-cols-[18px_84px_minmax(0,1fr)_40px] items-center gap-2.5 md:grid-cols-[22px_96px_minmax(0,1fr)_44px] md:gap-3";
@@ -42,7 +44,7 @@ export function ConstructorStandingsList() {
     return (
       <StandingsSection title="Constructors">
         <p className="text-sm text-muted-foreground">
-          {Number(season) < CONSTRUCTORS_FIRST_SEASON
+          {!hasConstructorsChampionship(season)
             ? `No constructors' championship before ${CONSTRUCTORS_FIRST_SEASON}.`
             : "No standings yet."}
         </p>

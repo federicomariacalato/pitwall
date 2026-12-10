@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CURRENT_SEASON,
+  hasConstructorsChampionship,
   isPastSeason,
   parseSeason,
   seasonPath,
@@ -91,5 +92,21 @@ describe("seasonPath", () => {
 
   it("leaves the path alone for the current season", () => {
     expect(seasonPath("/calendar", CURRENT_SEASON)).toBe("/calendar");
+  });
+});
+
+describe("hasConstructorsChampionship", () => {
+  it("returns false before 1958", () => {
+    expect(hasConstructorsChampionship("1950")).toBe(false);
+    expect(hasConstructorsChampionship("1957")).toBe(false);
+  });
+
+  it("returns true from 1958", () => {
+    expect(hasConstructorsChampionship("1958")).toBe(true);
+    expect(hasConstructorsChampionship("2008")).toBe(true);
+  });
+
+  it("returns true for the current season", () => {
+    expect(hasConstructorsChampionship(CURRENT_SEASON)).toBe(true);
   });
 });
