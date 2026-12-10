@@ -41,3 +41,8 @@ export type ConstructorStandingsResponse = MRData<{
     }[];
   };
 }>;
+
+export type SeasonStandings<Standing> = {
+  round?: string;
+  standings: Standing[];
+};

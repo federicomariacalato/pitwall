@@ -13,12 +13,7 @@ const rowClass =
 
 export function ConstructorStandingsList() {
   const { season } = useSeason();
-  const {
-    data: constructors,
-    error,
-    isPending,
-    refetch,
-  } = useConstructorStandings(season);
+  const { data, error, isPending, refetch } = useConstructorStandings(season);
 
   if (error) return <QueryErrorState error={error} refetch={refetch} />;
 
@@ -40,6 +35,8 @@ export function ConstructorStandingsList() {
       </StandingsSection>
     );
   }
+
+  const constructors = data.standings;
 
   if (constructors.length === 0) {
     return (

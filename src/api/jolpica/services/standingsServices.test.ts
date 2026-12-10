@@ -29,7 +29,7 @@ describe("fetchDriverStandings", () => {
     );
   });
 
-  it("returns the driver standings of the response", async () => {
+  it("returns the round and the driver standings of the response", async () => {
     const driversStanding: DriverStanding[] = [
       {
         Driver: {
@@ -87,13 +87,16 @@ describe("fetchDriverStandings", () => {
       }),
     });
 
-    await expect(fetchDriverStandings(CURRENT_SEASON)).resolves.toEqual(driversStanding);
+    await expect(fetchDriverStandings(CURRENT_SEASON)).resolves.toEqual({
+      round: "25",
+      standings: driversStanding,
+    });
     expect(fetchMock.mock.calls[0][0]).toBe(
       "https://api.jolpi.ca/ergast/f1/current/driverstandings.json?limit=100",
     );
   });
 
-  it("returns an empty array when there are no standings", async () => {
+  it("returns no round and an empty list when there are no standings", async () => {
     mockFetch({
       ok: true,
       json: async () => ({
@@ -106,7 +109,10 @@ describe("fetchDriverStandings", () => {
       }),
     });
 
-    await expect(fetchDriverStandings(CURRENT_SEASON)).resolves.toEqual([]);
+    await expect(fetchDriverStandings(CURRENT_SEASON)).resolves.toEqual({
+      round: undefined,
+      standings: [],
+    });
   });
 
   it("rejects when the request fails", async () => {
@@ -135,7 +141,7 @@ describe("fetchConstructorStandings", () => {
     );
   });
 
-  it("returns the constructor standings of the response", async () => {
+  it("returns the round and the constructor standings of the response", async () => {
     const constructorStandings: ConstructorStanding[] = [
       {
         Constructor: {
@@ -177,15 +183,16 @@ describe("fetchConstructorStandings", () => {
       }),
     });
 
-    await expect(fetchConstructorStandings(CURRENT_SEASON)).resolves.toEqual(
-      constructorStandings,
-    );
+    await expect(fetchConstructorStandings(CURRENT_SEASON)).resolves.toEqual({
+      round: "25",
+      standings: constructorStandings,
+    });
     expect(fetchMock.mock.calls[0][0]).toBe(
       "https://api.jolpi.ca/ergast/f1/current/constructorstandings.json?limit=100",
     );
   });
 
-  it("returns an empty array when there are no standings", async () => {
+  it("returns no round and an empty list when there are no standings", async () => {
     mockFetch({
       ok: true,
       json: async () => ({
@@ -198,7 +205,10 @@ describe("fetchConstructorStandings", () => {
       }),
     });
 
-    await expect(fetchConstructorStandings(CURRENT_SEASON)).resolves.toEqual([]);
+    await expect(fetchConstructorStandings(CURRENT_SEASON)).resolves.toEqual({
+      round: undefined,
+      standings: [],
+    });
   });
 
   it("rejects when the request fails", async () => {

@@ -12,7 +12,7 @@ const rowClass =
 
 export function DriverStandingsList() {
   const { season } = useSeason();
-  const { data: drivers, error, isPending, refetch } = useDriverStandings(season);
+  const { data, error, isPending, refetch } = useDriverStandings(season);
 
   if (error) return <QueryErrorState error={error} refetch={refetch} />;
 
@@ -34,6 +34,8 @@ export function DriverStandingsList() {
       </StandingsSection>
     );
   }
+
+  const drivers = data.standings;
 
   if (drivers.length === 0) {
     return (
