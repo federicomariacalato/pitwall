@@ -51,7 +51,7 @@ export function Calendar() {
     <div className={pageClass}>
       <CalendarHeader season={races[0]?.season} summary={summary} />
       <CalendarFilterTabs value={filter} summary={summary} onChange={setFilter} />
-      {raceWinners.error && <WinnersErrorNotice refetch={raceWinners.refetch} />}
+      {raceWinners.error && <WinnersErrorNotice error={raceWinners.error} refetch={raceWinners.refetch} />}
       {visibleRaces.length === 0 ? (
         <CalendarEmptyState filter={filter} />
       ) : (

@@ -1,7 +1,7 @@
 import { TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
-import { isJolpicaError } from "@/api/jolpica/client";
+import { isRateLimited, rateLimitDescription, rateLimitTitle } from "./rateLimit";
 
 type QueryErrorStateProps = {
   error: Error;
@@ -9,13 +9,11 @@ type QueryErrorStateProps = {
 };
 
 export function QueryErrorState({ error, refetch }: QueryErrorStateProps) {
-  const isRateLimited = isJolpicaError(error) && error.status === 429;
+  const rateLimited = isRateLimited(error);
 
-  const title = isRateLimited ? "Too many requests" : "Error";
+  const title = rateLimited ? rateLimitTitle : "Error";
 
-  const description = isRateLimited
-    ? "The F1 data service is busy. Wait a few seconds and try again."
-    : error.message;
+  const description = rateLimited ? rateLimitDescription : error.message;
 
   return (
     <Alert
