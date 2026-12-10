@@ -1,3 +1,5 @@
+import { HOUR } from "@/lib/time";
+
 export const CURRENT_SEASON = "current";
 export const SEASON_PARAM = "season";
 
@@ -10,4 +12,12 @@ export function withSeason(params: URLSearchParams, season: string): URLSearchPa
   if (season === CURRENT_SEASON) next.delete(SEASON_PARAM);
   else next.set(SEASON_PARAM, season);
   return next;
+}
+
+export function isPastSeason(season: string, now: Date): boolean {
+  return season !== CURRENT_SEASON && Number(season) < now.getFullYear();
+}
+
+export function seasonStaleTime(season: string, now: Date): number {
+  return isPastSeason(season, now) ? Infinity : HOUR;
 }

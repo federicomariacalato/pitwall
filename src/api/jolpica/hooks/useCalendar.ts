@@ -1,16 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchCalendar } from "../services/calendarServices";
-import { HOUR } from "@/lib/time";
-
-function calendarStaleTime(season: string): number {
-  const year = Number(season);
-  return Number.isInteger(year) && year < new Date().getFullYear() ? Infinity : HOUR;
-}
+import { seasonStaleTime } from "../utils/season";
 
 export function useCalendar(season: string) {
   return useQuery({
     queryKey: ["jolpica", "calendar", season],
     queryFn: ({ signal }) => fetchCalendar(season, signal),
-    staleTime: calendarStaleTime(season),
+    staleTime: seasonStaleTime(season, new Date()),
   });
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CURRENT_SEASON, parseSeason, withSeason } from "./season";
+import { CURRENT_SEASON, isPastSeason, parseSeason, seasonStaleTime, withSeason } from "./season";
+import { HOUR } from "@/lib/time";
 
 describe("parseSeason", () => {
   it("returns the year written in the URL", () => {
@@ -35,5 +36,35 @@ describe("withSeason", () => {
 
     withSeason(params, "1950");
     expect(params.get("season")).toBe("2008");
+  });
+});
+
+describe("isPastSeason", () => {
+  const now = new Date("2026-12-10T12:00:00Z");
+
+  it("returns true for a season before the current year", () => {
+    expect(isPastSeason("2025", now)).toBe(true);
+    expect(isPastSeason("1950", now)).toBe(true);
+  });
+
+  it("returns false for the season of the current year", () => {
+    expect(isPastSeason("2026", now)).toBe(false);
+  });
+
+  it("returns false for the current season", () => {
+    expect(isPastSeason(CURRENT_SEASON, now)).toBe(false);
+  });
+});
+
+describe("seasonStaleTime", () => {
+  const now = new Date("2026-12-10T12:00:00Z");
+
+  it("keeps a past season fresh forever", () => {
+    expect(seasonStaleTime("2008", now)).toBe(Infinity);
+  });
+
+  it("refreshes the running season after an hour", () => {
+    expect(seasonStaleTime("2026", now)).toBe(HOUR);
+    expect(seasonStaleTime(CURRENT_SEASON, now)).toBe(HOUR);
   });
 });
