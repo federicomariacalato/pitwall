@@ -4,7 +4,7 @@ export type LapTimeRow = { lap: number } & Record<string, number | null>;
 
 export type DriverLapTimes = {
   driverNumber: number;
-  times: LapTime[];
+  times: Pick<LapTime, "lap" | "duration">[];
 };
 
 export function chartKey(driverNumber: number): string {

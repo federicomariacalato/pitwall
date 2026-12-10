@@ -11,8 +11,8 @@ import {
   slowLapThreshold,
 } from "./lapTimes";
 
-function lap(driver_number: number, lap_number: number, lap_duration: number | null): Lap {
-  return { driver_number, lap_number, lap_duration, date_start: null };
+function lap(driver_number: number, lap_number: number, lap_duration: number | null, is_pit_out_lap = false): Lap {
+  return { driver_number, lap_number, lap_duration, date_start: null, is_pit_out_lap };
 }
 
 describe("driverLapTimes", () => {
@@ -20,19 +20,19 @@ describe("driverLapTimes", () => {
     const laps = [lap(3, 2, 98.722), lap(16, 1, 103.269), lap(3, 1, 102.675)];
 
     expect(driverLapTimes(laps, 3, 62)).toEqual([
-      { lap: 1, duration: 102.675 },
-      { lap: 2, duration: 98.722 },
+      { lap: 1, duration: 102.675, pitOut: false },
+      { lap: 2, duration: 98.722, pitOut: false },
     ]);
   });
 
   it("drops laps after the last lap the driver completed", () => {
     const laps = [lap(1, 78, 80.1), lap(1, 79, null)];
 
-    expect(driverLapTimes(laps, 1, 78)).toEqual([{ lap: 78, duration: 80.1 }]);
+    expect(driverLapTimes(laps, 1, 78)).toEqual([{ lap: 78, duration: 80.1, pitOut: false }]);
   });
 
   it("keeps laps without a time", () => {
-    expect(driverLapTimes([lap(5, 8, null)], 5, 62)).toEqual([{ lap: 8, duration: null }]);
+    expect(driverLapTimes([lap(5, 8, null)], 5, 62)).toEqual([{ lap: 8, duration: null, pitOut: false }]);
   });
 });
 
@@ -40,8 +40,8 @@ describe("lapDurations", () => {
   it("leaves out laps without a time", () => {
     expect(
       lapDurations([
-        { lap: 1, duration: null },
-        { lap: 2, duration: 98.722 },
+        { lap: 1, duration: null, pitOut: false },
+        { lap: 2, duration: 98.722, pitOut: false },
       ]),
     ).toEqual([98.722]);
   });
@@ -62,7 +62,7 @@ describe("median", () => {
 });
 
 function times(durations: (number | null)[]): LapTime[] {
-  return durations.map((duration, index) => ({ lap: index + 1, duration }));
+  return durations.map((duration, index) => ({ lap: index + 1, duration, pitOut: false }));
 }
 
 describe("slowLapThreshold", () => {
@@ -115,17 +115,17 @@ describe("averageLap", () => {
 });
 
 describe("pitOutLaps", () => {
-  it("returns the lap after each stop of one driver", () => {
-    const stops = [
-      { driver_number: 16, lap_number: 39 },
-      { driver_number: 3, lap_number: 32 },
-      { driver_number: 16, lap_number: 24 },
-    ];
+  it("returns the laps on which the driver left the pit lane", () => {
+    const laps = [lap(16, 24, 104.408), lap(16, 25, 116.04, true), lap(16, 40, 125.407, true)];
 
-    expect(pitOutLaps(stops, 16)).toEqual([25, 40]);
+    expect(pitOutLaps(driverLapTimes(laps, 16, 62))).toEqual([25, 40]);
   });
 
   it("returns an empty list for a driver who never stopped", () => {
-    expect(pitOutLaps([{ driver_number: 3, lap_number: 32 }], 16)).toEqual([]);
+    expect(pitOutLaps(driverLapTimes([lap(3, 1, 102.675)], 3, 62))).toEqual([]);
+  });
+
+  it("reads a missing flag as no stop", () => {
+    expect(pitOutLaps(driverLapTimes([{ ...lap(3, 1, 102.675), is_pit_out_lap: null }], 3, 62))).toEqual([]);
   });
 });

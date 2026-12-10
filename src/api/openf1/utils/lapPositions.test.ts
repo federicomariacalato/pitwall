@@ -8,6 +8,7 @@ function lap(driver: number, lapNumber: number, start: string | null, duration: 
     lap_number: lapNumber,
     date_start: start && `2026-10-11T${start}+00:00`,
     lap_duration: duration,
+    is_pit_out_lap: false,
   };
 }
 

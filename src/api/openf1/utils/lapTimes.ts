@@ -1,8 +1,9 @@
-import type { Lap, PitStop } from "../types/openf1.types";
+import type { Lap } from "../types/openf1.types";
 
 export type LapTime = {
   lap: number;
   duration: number | null;
+  pitOut: boolean;
 };
 
 const SLOW_LAP_RATIO = 1.07;
@@ -11,7 +12,7 @@ const STRETCH_LAPS = 5;
 export function driverLapTimes(laps: Lap[], driverNumber: number, lastLap: number): LapTime[] {
   return laps
     .filter((lap) => lap.driver_number === driverNumber && lap.lap_number <= lastLap)
-    .map((lap) => ({ lap: lap.lap_number, duration: lap.lap_duration }))
+    .map((lap) => ({ lap: lap.lap_number, duration: lap.lap_duration, pitOut: lap.is_pit_out_lap === true }))
     .sort((a, b) => a.lap - b.lap);
 }
 
@@ -53,9 +54,6 @@ export function averageLap(durations: number[], threshold: number): number | und
   return counted.reduce((sum, duration) => sum + duration, 0) / counted.length;
 }
 
-export function pitOutLaps(pitStops: PitStop[], driverNumber: number): number[] {
-  const laps = pitStops
-    .filter((stop) => stop.driver_number === driverNumber)
-    .map((stop) => stop.lap_number + 1);
-  return [...new Set(laps)].sort((a, b) => a - b);
+export function pitOutLaps(times: LapTime[]): number[] {
+  return times.filter(({ pitOut }) => pitOut).map(({ lap }) => lap);
 }

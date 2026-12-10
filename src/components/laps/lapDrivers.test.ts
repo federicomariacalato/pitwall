@@ -18,7 +18,7 @@ function result(number: string, familyName: string): RaceResult {
 }
 
 function lap(driver_number: number, lap_duration: number | null): Lap {
-  return { driver_number, lap_number: 1, lap_duration, date_start: null };
+  return { driver_number, lap_number: 1, lap_duration, date_start: null, is_pit_out_lap: false };
 }
 
 describe("lapDrivers", () => {

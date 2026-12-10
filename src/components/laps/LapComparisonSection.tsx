@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import type { RaceResult } from "@/api/jolpica/types/results.types";
 import { useLaps } from "@/api/openf1/hooks/useLaps";
-import { usePitStops } from "@/api/openf1/hooks/usePitStops";
 import {
   averageLap,
   bestLap,
@@ -31,7 +30,6 @@ type LapComparisonSectionProps = {
 
 export function LapComparisonSection({ raceName, results, sessionKey, staleTime }: LapComparisonSectionProps) {
   const laps = useLaps(sessionKey, staleTime);
-  const pitStops = usePitStops(sessionKey, staleTime);
   const [chosen, setChosen] = useState<DriverPair>();
 
   const drivers = useMemo(() => lapDrivers(results, laps.data ?? []), [results, laps.data]);
@@ -39,14 +37,12 @@ export function LapComparisonSection({ raceName, results, sessionKey, staleTime 
   const pair = chosen ?? fallback;
 
   const comparison = useMemo(() => {
-    if (!pair || !laps.data || !pitStops.data) return undefined;
+    if (!pair || !laps.data) return undefined;
     const allLaps = laps.data;
-    const stops = pitStops.data;
-    const lines = lapLines(drivers, pair).map((line) => ({
-      ...line,
-      times: driverLapTimes(allLaps, line.driver.driverNumber, Number(line.driver.result.laps)),
-      pitLaps: pitOutLaps(stops, line.driver.driverNumber),
-    }));
+    const lines = lapLines(drivers, pair).map((line) => {
+      const times = driverLapTimes(allLaps, line.driver.driverNumber, Number(line.driver.result.laps));
+      return { ...line, times, pitLaps: pitOutLaps(times) };
+    });
     const allTimes = lines.flatMap((line) => line.times);
     const threshold = slowLapThreshold(allTimes);
     const best = bestLap(lapDurations(allTimes));
@@ -64,14 +60,7 @@ export function LapComparisonSection({ raceName, results, sessionKey, staleTime 
         return { ...line, best: bestLap(own), average: averageLap(own, threshold) };
       }),
     };
-  }, [drivers, pair, laps.data, pitStops.data]);
-
-  const error = laps.error ?? pitStops.error;
-
-  function retry() {
-    if (laps.error) laps.refetch();
-    if (pitStops.error) pitStops.refetch();
-  }
+  }, [drivers, pair, laps.data]);
 
   const names = comparison?.lines.map((line) => line.driver.result.Driver.familyName).join(" and ");
 
@@ -85,9 +74,9 @@ export function LapComparisonSection({ raceName, results, sessionKey, staleTime 
         )
       }
     >
-      {error ? (
-        <QueryErrorState error={error} refetch={retry} />
-      ) : !laps.data || !pitStops.data ? (
+      {laps.error ? (
+        <QueryErrorState error={laps.error} refetch={laps.refetch} />
+      ) : !laps.data ? (
         <LapComparisonSkeleton />
       ) : !comparison ? (
         <StrategyMessage title="No lap times">OpenF1 has no lap times for this race yet.</StrategyMessage>

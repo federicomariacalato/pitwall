@@ -28,11 +28,7 @@ export type Lap = {
   lap_number: number;
   date_start: string | null;
   lap_duration: number | null;
-};
-
-export type PitStop = {
-  driver_number: number;
-  lap_number: number;
+  is_pit_out_lap: boolean | null;
 };
 
 export type Weather = {
