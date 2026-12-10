@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
+  isValidSeason,
   parseSeason,
   SEASON_PARAM,
   seasonPath,
@@ -12,7 +13,7 @@ export function useSeason() {
   const [now] = useState(() => new Date());
   const param = searchParams.get(SEASON_PARAM);
   const season = parseSeason(param, now);
-  const isInvalid = param !== null && param !== season;
+  const isInvalid = param !== null && !isValidSeason(param, now);
 
   const setSeason = useCallback(
     (next: string) => setSearchParams((params) => withSeason(params, next)),

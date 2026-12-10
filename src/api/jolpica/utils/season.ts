@@ -5,10 +5,15 @@ export const SEASON_PARAM = "season";
 
 export const FIRST_SEASON = 1950;
 
-export function parseSeason(value: string | null, now: Date): string {
-  if (!value || !/^\d{4}$/.test(value)) return CURRENT_SEASON;
+export function isValidSeason(value: string, now: Date): boolean {
+  if (!/^\d{4}$/.test(value)) return false;
   const year = Number(value);
-  return year >= FIRST_SEASON && year <= now.getFullYear() ? value : CURRENT_SEASON;
+  return year >= FIRST_SEASON && year <= now.getFullYear();
+}
+
+export function parseSeason(value: string | null, now: Date): string {
+  if (!value || !isValidSeason(value, now)) return CURRENT_SEASON;
+  return Number(value) === now.getUTCFullYear() ? CURRENT_SEASON : value;
 }
 
 export function withSeason(params: URLSearchParams, season: string): URLSearchParams {

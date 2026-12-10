@@ -3,6 +3,7 @@ import {
   CURRENT_SEASON,
   hasConstructorsChampionship,
   isPastSeason,
+  isValidSeason,
   parseSeason,
   seasonPath,
   seasonStaleTime,
@@ -15,7 +16,19 @@ describe("parseSeason", () => {
 
   it("returns the year written in the URL", () => {
     expect(parseSeason("1950", now)).toBe("1950");
-    expect(parseSeason("2026", now)).toBe("2026");
+    expect(parseSeason("2025", now)).toBe("2025");
+  });
+
+  it("returns the current season for the year Jolpica calls current", () => {
+    expect(parseSeason("2026", now)).toBe(CURRENT_SEASON);
+  });
+
+  it("uses the UTC year like Jolpica on New Year's Eve", () => {
+    const eve = new Date("2026-12-31T23:30:00Z");
+    const newYear = new Date("2027-01-01T00:30:00Z");
+
+    expect(parseSeason("2026", eve)).toBe(CURRENT_SEASON);
+    expect(parseSeason("2026", newYear)).toBe("2026");
   });
 
   it("returns the current season when the parameter is missing", () => {
@@ -31,6 +44,22 @@ describe("parseSeason", () => {
   it("returns the current season for a year without a championship", () => {
     expect(parseSeason("1949", now)).toBe(CURRENT_SEASON);
     expect(parseSeason("2027", now)).toBe(CURRENT_SEASON);
+  });
+});
+
+describe("isValidSeason", () => {
+  const now = new Date("2026-12-10T12:00:00Z");
+
+  it("accepts every year from 1950 to the current one", () => {
+    expect(isValidSeason("1950", now)).toBe(true);
+    expect(isValidSeason("2026", now)).toBe(true);
+  });
+
+  it("rejects years without a championship and values that are not years", () => {
+    expect(isValidSeason("1949", now)).toBe(false);
+    expect(isValidSeason("2027", now)).toBe(false);
+    expect(isValidSeason("abc", now)).toBe(false);
+    expect(isValidSeason("current", now)).toBe(false);
   });
 });
 
