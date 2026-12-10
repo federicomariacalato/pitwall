@@ -12,6 +12,6 @@ const teamColors: Record<string, string> = {
   williams: "#1868DB",
 };
 
-export function teamColor(constructorId: string): string {
-  return teamColors[constructorId] ?? "#9AA1AD";
+export function teamColor(constructorId?: string): string {
+  return (constructorId && teamColors[constructorId]) || "#9AA1AD";
 }

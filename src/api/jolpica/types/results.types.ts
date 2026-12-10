@@ -3,7 +3,7 @@ import type { Race } from "./race.types";
 
 export type Driver = {
   driverId: string;
-  code: string;
+  code?: string;
   givenName: string;
   familyName: string;
 };

@@ -6,6 +6,8 @@ import { StandingBar } from "./StandingBar";
 import { StandingsSection } from "./StandingsSection";
 import { useSeason } from "@/hooks/useSeason";
 
+const CONSTRUCTORS_FIRST_SEASON = 1958;
+
 const rowClass =
   "grid grid-cols-[18px_84px_minmax(0,1fr)_40px] items-center gap-2.5 md:grid-cols-[22px_96px_minmax(0,1fr)_44px] md:gap-3";
 
@@ -42,7 +44,11 @@ export function ConstructorStandingsList() {
   if (constructors.length === 0) {
     return (
       <StandingsSection title="Constructors">
-        <p className="text-sm text-muted-foreground">No standings yet.</p>
+        <p className="text-sm text-muted-foreground">
+          {Number(season) < CONSTRUCTORS_FIRST_SEASON
+            ? `No constructors' championship before ${CONSTRUCTORS_FIRST_SEASON}.`
+            : "No standings yet."}
+        </p>
       </StandingsSection>
     );
   }
