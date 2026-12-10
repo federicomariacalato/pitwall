@@ -45,7 +45,7 @@ export function Standings() {
         <StandingsPanel
           title="Drivers"
           query={drivers}
-          skeletonRows={10}
+          skeletonRows={20}
           emptyMessage={noStandingsYet}
           className={cn(panelClass, "flex-[2_1_620px]")}
         >
