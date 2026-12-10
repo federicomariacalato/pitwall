@@ -13,6 +13,8 @@
 @theme inline {
     --font-heading: 'Barlow Condensed', sans-serif;
     --font-sans: 'Barlow', sans-serif;
+    --color-gain: var(--gain);
+    --color-fastest-lap: var(--fastest-lap);
     --color-tyre-soft: var(--tyre-soft);
     --color-tyre-medium: var(--tyre-medium);
     --color-tyre-hard: var(--tyre-hard);
@@ -126,6 +128,8 @@
     --sidebar-accent-foreground: #f2f3f5;
     --sidebar-border: #252a33;
     --sidebar-ring: #ff6b35;
+    --gain: #43b047;
+    --fastest-lap: #c08bff;
     --tyre-soft: #ff4d4d;
     --tyre-medium: #ffd23f;
     --tyre-hard: #e7e9ee;
