@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useCalendar } from "@/api/jolpica/hooks/useCalendar";
 import { useSeasons } from "@/api/jolpica/hooks/useSeasons";
 import { CURRENT_SEASON } from "@/api/jolpica/utils/season";
@@ -24,10 +24,15 @@ export function SeasonSelect() {
   const seasons = useSeasons(wantsList);
   const latest = seasons.data?.[0];
   const value = season === latest ? CURRENT_SEASON : season;
+  const listRef = useRef<HTMLDivElement>(null);
 
   function handleOpenChange(open: boolean) {
     setWantsList(true);
     if (open && seasons.isError) seasons.refetch();
+  }
+
+  function showSelected(open: boolean) {
+    if (open) listRef.current?.querySelector("[data-selected]")?.scrollIntoView({ block: "nearest" });
   }
 
   return (
@@ -35,6 +40,7 @@ export function SeasonSelect() {
       value={value}
       onValueChange={(next) => next && setSeason(next)}
       onOpenChange={handleOpenChange}
+      onOpenChangeComplete={showSelected}
     >
       <SelectTrigger
         aria-label="Season"
@@ -48,9 +54,13 @@ export function SeasonSelect() {
           }
         </SelectValue>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent ref={listRef} className="max-h-[min(var(--available-height),20rem)] min-w-40">
         {seasons.data?.map((year) => (
-          <SelectItem key={year} value={year === latest ? CURRENT_SEASON : year}>
+          <SelectItem
+            key={year}
+            value={year === latest ? CURRENT_SEASON : year}
+            className="min-h-11 md:min-h-8"
+          >
             Season {year}
           </SelectItem>
         ))}
