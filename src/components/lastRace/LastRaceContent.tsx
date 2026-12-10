@@ -12,6 +12,7 @@ import {
 import { sessionStart } from "@/api/jolpica/utils/sessionStart";
 import { Link } from "react-router-dom";
 import { driverName } from "@/api/jolpica/utils/driverName";
+import { podium } from "@/api/jolpica/utils/podium";
 import { cn } from "@/lib/utils";
 import { teamColor } from "@/lib/teamColors";
 import { sectionClass } from "../sectionClass";
@@ -98,8 +99,8 @@ export function LastRaceContent({ race, isFinal }: LastRaceContentProps) {
       </CardHeader>
       <CardContent className="px-0 md:px-(--card-spacing)">
         <ol className="flex flex-col gap-2 md:gap-2.5">
-          {race.Results.slice(0, 3).map((result) => (
-            <PodiumRow key={result.Driver.driverId} result={result} />
+          {podium(race.Results).map((result) => (
+            <PodiumRow key={`${result.position}-${result.Driver.driverId}`} result={result} />
           ))}
         </ol>
       </CardContent>
