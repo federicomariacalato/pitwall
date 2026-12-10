@@ -44,7 +44,9 @@ describe("fetchDriverStandings", () => {
           },
         ],
         position: "1",
+        positionText: "1",
         points: "300",
+        wins: "8",
       },
       {
         Driver: {
@@ -60,7 +62,9 @@ describe("fetchDriverStandings", () => {
           },
         ],
         position: "2",
+        positionText: "2",
         points: "280",
+        wins: "3",
       },
     ];
 
@@ -138,7 +142,9 @@ describe("fetchConstructorStandings", () => {
           name: "Mercedes",
         },
         position: "1",
+        positionText: "1",
         points: "300",
+        wins: "8",
       },
       {
         Constructor: {
@@ -146,7 +152,9 @@ describe("fetchConstructorStandings", () => {
           name: "Ferrari",
         },
         position: "2",
+        positionText: "2",
         points: "280",
+        wins: "3",
       },
     ];
 

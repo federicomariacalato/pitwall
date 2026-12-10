@@ -2,16 +2,20 @@ import type { MRData } from "./common.types";
 import type { Constructor, Driver } from "./results.types";
 
 export type DriverStanding = {
-  position: string;
+  position?: string;
+  positionText: string;
   Driver: Driver;
   Constructors: Constructor[];
   points: string;
+  wins: string;
 };
 
 export type ConstructorStanding = {
   position: string;
+  positionText: string;
   Constructor: Constructor;
   points: string;
+  wins: string;
 };
 
 export type DriverStandingsResponse = MRData<{
