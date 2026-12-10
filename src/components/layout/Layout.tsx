@@ -24,7 +24,7 @@ export function Layout() {
         Skip to content
       </a>
       <Header />
-      <main id="main" tabIndex={-1} className="mx-auto outline-none w-full max-w-310 flex-1 px-4 py-8 md:px-10 md:py-10 md:pb-16">
+      <main id="main" tabIndex={-1} className="mx-auto min-h-dvh outline-none w-full max-w-310 flex-1 px-4 py-8 md:px-10 md:py-10 md:pb-16">
         <Outlet />
       </main>
       <Footer />
