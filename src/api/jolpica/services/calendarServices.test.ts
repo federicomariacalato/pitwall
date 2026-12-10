@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchCalendar } from "./calendarServices";
 import { isJolpicaError } from "../client";
 import { mockFetch } from "@/test/mockFetch";
+import { CURRENT_SEASON } from "../utils/season";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -33,7 +34,7 @@ describe("fetchCalendar", () => {
       }),
     });
 
-    await fetchCalendar();
+    await fetchCalendar(CURRENT_SEASON);
     expect(fetchMock.mock.calls[0][0]).toContain("/current.json");
   });
 

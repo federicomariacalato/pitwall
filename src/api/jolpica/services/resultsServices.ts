@@ -5,7 +5,7 @@ import type {
 } from "../types/results.types";
 
 export async function fetchLastRace(
-  season = "current",
+  season: string,
   signal?: AbortSignal,
 ): Promise<RaceWithResults | undefined> {
   const data = await jolpicaFetch<RaceResultsResponse>(
@@ -16,7 +16,7 @@ export async function fetchLastRace(
 }
 
 export async function fetchRaceWinners(
-  season = "current",
+  season: string,
   signal?: AbortSignal,
 ): Promise<RaceWithResults[]> {
   const data = await jolpicaFetch<RaceResultsResponse>(

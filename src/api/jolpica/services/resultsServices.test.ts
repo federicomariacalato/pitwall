@@ -2,6 +2,7 @@ import { describe, expect, it, vi, afterEach } from "vitest";
 import { fetchLastRace, fetchRaceWinners } from "./resultsServices";
 import type { Race } from "../types/race.types";
 import { mockFetch } from "@/test/mockFetch";
+import { CURRENT_SEASON } from "../utils/season";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -34,7 +35,7 @@ describe("fetchLastRace", () => {
       }),
     });
 
-    await expect(fetchLastRace()).resolves.toEqual(races[0]);
+    await expect(fetchLastRace(CURRENT_SEASON)).resolves.toEqual(races[0]);
     expect(fetchMock.mock.calls[0][0]).toBe(
       "https://api.jolpi.ca/ergast/f1/current/last/results.json?limit=100",
     );
@@ -49,7 +50,7 @@ describe("fetchLastRace", () => {
       }),
     });
 
-    await expect(fetchLastRace()).resolves.toBeUndefined();
+    await expect(fetchLastRace(CURRENT_SEASON)).resolves.toBeUndefined();
   });
 
   it("rejects when the request fails", async () => {
@@ -59,7 +60,7 @@ describe("fetchLastRace", () => {
       statusText: "Server error",
     });
 
-    await expect(fetchLastRace()).rejects.toThrow("Request failed: 500");
+    await expect(fetchLastRace(CURRENT_SEASON)).rejects.toThrow("Request failed: 500");
   });
 });
 
@@ -106,7 +107,7 @@ describe("fetchRaceWinners", () => {
       }),
     });
 
-    await expect(fetchRaceWinners()).resolves.toEqual(raceWinners);
+    await expect(fetchRaceWinners(CURRENT_SEASON)).resolves.toEqual(raceWinners);
     expect(fetchMock.mock.calls[0][0]).toBe(
       "https://api.jolpi.ca/ergast/f1/current/results/1.json?limit=100",
     );
@@ -125,7 +126,7 @@ describe("fetchRaceWinners", () => {
       }),
     });
 
-    await expect(fetchRaceWinners()).resolves.toEqual([]);
+    await expect(fetchRaceWinners(CURRENT_SEASON)).resolves.toEqual([]);
   });
 
   it("rejects when the request fails", async () => {
@@ -135,6 +136,6 @@ describe("fetchRaceWinners", () => {
       statusText: "Server error",
     });
 
-    await expect(fetchRaceWinners()).rejects.toThrow("Request failed: 500");
+    await expect(fetchRaceWinners(CURRENT_SEASON)).rejects.toThrow("Request failed: 500");
   });
 });

@@ -4,6 +4,7 @@ import {
   fetchConstructorStandings,
 } from "./standingsServices";
 import { mockFetch } from "@/test/mockFetch";
+import { CURRENT_SEASON } from "../utils/season";
 import type {
   ConstructorStanding,
   DriverStanding,
@@ -86,7 +87,7 @@ describe("fetchDriverStandings", () => {
       }),
     });
 
-    await expect(fetchDriverStandings()).resolves.toEqual(driversStanding);
+    await expect(fetchDriverStandings(CURRENT_SEASON)).resolves.toEqual(driversStanding);
     expect(fetchMock.mock.calls[0][0]).toBe(
       "https://api.jolpi.ca/ergast/f1/current/driverstandings.json?limit=100",
     );
@@ -105,7 +106,7 @@ describe("fetchDriverStandings", () => {
       }),
     });
 
-    await expect(fetchDriverStandings()).resolves.toEqual([]);
+    await expect(fetchDriverStandings(CURRENT_SEASON)).resolves.toEqual([]);
   });
 
   it("rejects when the request fails", async () => {
@@ -115,7 +116,7 @@ describe("fetchDriverStandings", () => {
       statusText: "Server error",
     });
 
-    await expect(fetchDriverStandings()).rejects.toThrow("Request failed: 500");
+    await expect(fetchDriverStandings(CURRENT_SEASON)).rejects.toThrow("Request failed: 500");
   });
 });
 
@@ -176,7 +177,7 @@ describe("fetchConstructorStandings", () => {
       }),
     });
 
-    await expect(fetchConstructorStandings()).resolves.toEqual(
+    await expect(fetchConstructorStandings(CURRENT_SEASON)).resolves.toEqual(
       constructorStandings,
     );
     expect(fetchMock.mock.calls[0][0]).toBe(
@@ -197,7 +198,7 @@ describe("fetchConstructorStandings", () => {
       }),
     });
 
-    await expect(fetchConstructorStandings()).resolves.toEqual([]);
+    await expect(fetchConstructorStandings(CURRENT_SEASON)).resolves.toEqual([]);
   });
 
   it("rejects when the request fails", async () => {
@@ -207,7 +208,7 @@ describe("fetchConstructorStandings", () => {
       statusText: "Server error",
     });
 
-    await expect(fetchConstructorStandings()).rejects.toThrow(
+    await expect(fetchConstructorStandings(CURRENT_SEASON)).rejects.toThrow(
       "Request failed: 500",
     );
   });

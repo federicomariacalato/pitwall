@@ -7,7 +7,7 @@ import type {
 } from "../types/standings.types";
 
 export async function fetchDriverStandings(
-  season = "current",
+  season: string,
   signal?: AbortSignal,
 ): Promise<DriverStanding[]> {
   const data = await jolpicaFetch<DriverStandingsResponse>(
@@ -18,7 +18,7 @@ export async function fetchDriverStandings(
 }
 
 export async function fetchConstructorStandings(
-  season = "current",
+  season: string,
   signal?: AbortSignal,
 ): Promise<ConstructorStanding[]> {
   const data = await jolpicaFetch<ConstructorStandingsResponse>(
