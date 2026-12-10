@@ -10,11 +10,11 @@ export async function fetchRaceResults(
   season: string,
   round: string,
   signal?: AbortSignal,
-): Promise<RaceWithResults | undefined> {
+): Promise<RaceWithResults | null> {
   const path = `/${season}/${round}/results.json?limit=${PAGE_SIZE}`;
   const data = await jolpicaFetch<RaceResultsResponse>(path, signal);
   const race = data.MRData.RaceTable.Races[0];
-  if (!race) return undefined;
+  if (!race) return null;
 
   const total = Number(data.MRData.total);
   const results = [...race.Results];

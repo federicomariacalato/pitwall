@@ -59,7 +59,7 @@ describe("fetchRaceResults", () => {
     expect(race?.Results).toEqual(results);
   });
 
-  it("returns undefined when the race has no results", async () => {
+  it("returns null when the race has no results, since a query cannot resolve to undefined", async () => {
     mockFetch({
       ok: true,
       json: async () => ({
@@ -67,7 +67,7 @@ describe("fetchRaceResults", () => {
       }),
     });
 
-    await expect(fetchRaceResults(CURRENT_SEASON, "99")).resolves.toBeUndefined();
+    await expect(fetchRaceResults(CURRENT_SEASON, "99")).resolves.toBeNull();
   });
 
   it("requests the next page while results are missing", async () => {
