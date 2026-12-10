@@ -9,6 +9,7 @@ import { raceDayFormat, raceTimeFormat } from "@/lib/dateFormat";
 import { daysLabel } from "@/lib/daysLabel";
 import { teamColor } from "@/lib/teamColors";
 import { cn } from "@/lib/utils";
+import { raceGridClass } from "./raceGrid";
 
 export type WinnersStatus = "pending" | "error" | "success";
 
@@ -57,7 +58,11 @@ type RaceRowFrameProps = {
   children: ReactNode;
 };
 
-const rowClass = "flex flex-col gap-1 rounded-xl border border-border bg-card px-4 py-3.5";
+const rowClass = cn(
+  "flex h-full flex-col gap-1.5 rounded-xl border border-border bg-card px-4 py-3.5",
+  "lg:gap-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:py-3",
+  raceGridClass,
+);
 
 function RaceRowFrame({ race, isCompleted, children }: RaceRowFrameProps) {
   if (!isCompleted) return <div className={rowClass}>{children}</div>;
@@ -65,7 +70,10 @@ function RaceRowFrame({ race, isCompleted, children }: RaceRowFrameProps) {
   return (
     <Link
       to={`/race/${race.round}`}
-      className={cn(rowClass, "transition-colors hover:border-primary/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none")}
+      className={cn(
+        rowClass,
+        "transition-colors hover:border-primary/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none lg:hover:bg-secondary/60 lg:focus-visible:ring-inset",
+      )}
     >
       {children}
     </Link>
@@ -80,20 +88,39 @@ export function RaceRow(props: RaceRowProps) {
   return (
     <li>
       <RaceRowFrame race={race} isCompleted={isRaceCompleted(race, now)}>
-        <span className="font-heading text-[13px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-          Round {race.round}
+        <span className="font-heading text-[13px] font-semibold tracking-[0.14em] text-muted-foreground uppercase lg:text-2xl lg:leading-none lg:font-bold lg:tracking-normal">
+          <span className="lg:hidden">Round </span>
+          {race.round}
         </span>
-        <span className="font-semibold">{race.raceName}</span>
-        <span className="text-[13px] text-muted-foreground">
-          {circuitName} · {Location.locality}, {Location.country}
+        <span className="flex min-w-0 flex-col">
+          <span className="font-heading text-[22px] leading-[1.1] font-bold tracking-wide uppercase lg:font-sans lg:text-[17px] lg:leading-normal lg:font-semibold lg:tracking-normal lg:normal-case">
+            {race.raceName}
+          </span>
+          <span className="text-[13px] text-muted-foreground">
+            {circuitName} · {Location.locality}, {Location.country}
+          </span>
         </span>
-        <span className="text-sm">
-          <time dateTime={startsAt.toISOString()}>
-            {raceDayFormat.format(startsAt)} · {raceTimeFormat.format(startsAt)}
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm lg:contents">
+          <time dateTime={startsAt.toISOString()} className="contents">
+            <span className="font-medium lg:text-base">{raceDayFormat.format(startsAt)}</span>
+            <span aria-hidden="true" className="text-muted-foreground lg:hidden">
+              ·
+            </span>
+            <span className="text-muted-foreground tabular-nums lg:text-base">
+              {raceTimeFormat.format(startsAt)}
+            </span>
           </time>
-          {race.Sprint && <span className="ml-2 text-xs font-semibold text-primary uppercase">Sprint</span>}
+          <span className="lg:min-h-px">
+            {race.Sprint && (
+              <span className="inline-block rounded-md border border-primary px-2 text-xs font-semibold tracking-[0.06em] text-primary uppercase">
+                Sprint
+              </span>
+            )}
+          </span>
         </span>
-        <RaceOutcome {...props} />
+        <span className="flex min-w-0 pt-1 lg:pt-0">
+          <RaceOutcome {...props} />
+        </span>
       </RaceRowFrame>
     </li>
   );
