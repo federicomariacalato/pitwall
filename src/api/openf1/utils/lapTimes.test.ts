@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Lap } from "../types/openf1.types";
+import type { LapTime } from "./lapTimes";
 import {
   averageLap,
   bestLap,
@@ -60,13 +61,28 @@ describe("median", () => {
   });
 });
 
+function times(durations: (number | null)[]): LapTime[] {
+  return durations.map((duration, index) => ({ lap: index + 1, duration }));
+}
+
 describe("slowLapThreshold", () => {
   it("returns 107% of the median lap, rounded to the second", () => {
-    expect(slowLapThreshold([97.3, 97.4, 97.5, 115.0])).toBe(104);
+    expect(slowLapThreshold(times([97.3, 97.4, 97.5, 115.0]))).toBe(104);
   });
 
   it("is not moved by a few very slow laps", () => {
-    expect(slowLapThreshold([90, 90, 90, 150, 160])).toBe(96);
+    expect(slowLapThreshold(times([90, 90, 90, 150, 160, 90, 90, 90, 90, 90, 90, 90, 90]))).toBe(96);
+  });
+
+  it("follows the pace of a long slower stretch, such as rain", () => {
+    const dry = Array.from({ length: 30 }, () => 77);
+    const wet = Array.from({ length: 12 }, () => 100);
+
+    expect(slowLapThreshold(times([...dry, ...wet]))).toBe(107);
+  });
+
+  it("ignores laps without a time", () => {
+    expect(slowLapThreshold(times([null, 97.3, 97.4, 97.5]))).toBe(104);
   });
 
   it("returns undefined without laps", () => {

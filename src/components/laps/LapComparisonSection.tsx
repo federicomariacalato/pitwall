@@ -44,9 +44,9 @@ export function LapComparisonSection({ raceName, results, sessionKey, staleTime 
       times: driverLapTimes(allLaps, line.driver.driverNumber, Number(line.driver.result.laps)),
       pitLaps: pitOutLaps(stops, line.driver.driverNumber),
     }));
-    const durations = lines.flatMap((line) => lapDurations(line.times));
-    const threshold = slowLapThreshold(durations);
-    const best = bestLap(durations);
+    const allTimes = lines.flatMap((line) => line.times);
+    const threshold = slowLapThreshold(allTimes);
+    const best = bestLap(lapDurations(allTimes));
     if (threshold === undefined || best === undefined) return undefined;
     return {
       lines,

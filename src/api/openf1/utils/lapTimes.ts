@@ -6,6 +6,7 @@ export type LapTime = {
 };
 
 const SLOW_LAP_RATIO = 1.07;
+const STRETCH_LAPS = 5;
 
 export function driverLapTimes(laps: Lap[], driverNumber: number, lastLap: number): LapTime[] {
   return laps
@@ -25,9 +26,21 @@ export function median(values: number[]): number | undefined {
   return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 }
 
-export function slowLapThreshold(durations: number[]): number | undefined {
-  const middle = median(durations);
-  return middle === undefined ? undefined : Math.round(middle * SLOW_LAP_RATIO);
+function slowestStretch(times: LapTime[]): number {
+  let slowest = 0;
+  for (const { lap } of times) {
+    const stretch = lapDurations(times.filter((time) => Math.abs(time.lap - lap) <= STRETCH_LAPS));
+    slowest = Math.max(slowest, median(stretch) ?? 0);
+  }
+  return slowest;
+}
+
+export function slowLapThreshold(times: LapTime[]): number | undefined {
+  const middle = median(lapDurations(times));
+  if (middle === undefined) return undefined;
+  const threshold = middle * SLOW_LAP_RATIO;
+  const stretch = slowestStretch(times);
+  return Math.round(stretch > threshold ? stretch * SLOW_LAP_RATIO : threshold);
 }
 
 export function bestLap(durations: number[]): number | undefined {
