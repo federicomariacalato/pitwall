@@ -1,7 +1,7 @@
 import type { WeatherSummary } from "@/api/openf1/utils/weatherSummary";
 import { Sparkline } from "./Sparkline";
 import { WeatherCard } from "./WeatherCard";
-import { oneDecimal, rangeText } from "./weatherText";
+import { oneDecimal, rangeText, withUnit } from "./weatherText";
 
 type WeatherCardsProps = {
   summary: WeatherSummary;
@@ -16,12 +16,14 @@ export function WeatherCards({ summary }: WeatherCardsProps) {
     <div className="grid grid-cols-2 gap-2.5 md:grid-cols-[repeat(auto-fit,minmax(210px,1fr))] md:gap-4">
       <WeatherCard
         label="Air temperature"
-        value={air ? `${oneDecimal(air.average)} °C` : MISSING}
+        shortLabel="Air"
+        value={air ? withUnit(oneDecimal(air.average), "°C") : MISSING}
         detail={air && rangeText(air, "°C")}
       />
       <WeatherCard
         label="Track temperature"
-        value={track ? `${oneDecimal(track.average)} °C` : MISSING}
+        shortLabel="Track"
+        value={track ? withUnit(oneDecimal(track.average), "°C") : MISSING}
         detail={track && rangeText(track, "°C")}
       >
         {track && (
@@ -33,18 +35,19 @@ export function WeatherCards({ summary }: WeatherCardsProps) {
       </WeatherCard>
       <WeatherCard
         label="Humidity"
-        value={humidity ? `${Math.round(humidity.average)} %` : MISSING}
+        value={humidity ? withUnit(String(Math.round(humidity.average)), "%") : MISSING}
         detail={humidity && rangeText(humidity, "%")}
       />
       <WeatherCard
         label="Wind"
-        value={wind ? `${oneDecimal(wind.average)} m/s` : MISSING}
-        detail={wind && `Gusts up to ${oneDecimal(wind.max)} m/s`}
+        value={wind ? withUnit(oneDecimal(wind.average), "m/s") : MISSING}
+        detail={wind && `Gusts up to ${withUnit(oneDecimal(wind.max), "m/s")}`}
       />
       <WeatherCard
         label="Rain"
+        className="max-md:col-span-2"
         value={rainReadings > 0 ? "Yes" : "None"}
-        detail={pressure && `Air pressure ${Math.round(pressure.average)} hPa`}
+        detail={pressure && `Air pressure ${withUnit(String(Math.round(pressure.average)), "hPa")}`}
       />
     </div>
   );

@@ -8,7 +8,7 @@ function summary(rainReadings: number, readings: number): WeatherSummary {
 
 describe("rangeText", () => {
   it("writes the lowest and highest value with one decimal", () => {
-    expect(rangeText({ average: 30.3, min: 30, max: 30.7 }, "°C")).toBe("Between 30.0 and 30.7 °C");
+    expect(rangeText({ average: 30.3, min: 30, max: 30.7 }, "°C")).toBe("Between 30.0 and 30.7\u00a0°C");
   });
 });
 

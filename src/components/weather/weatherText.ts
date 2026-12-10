@@ -4,8 +4,12 @@ export function oneDecimal(value: number): string {
   return value.toFixed(1);
 }
 
+export function withUnit(value: string, unit: string): string {
+  return `${value}\u00a0${unit}`;
+}
+
 export function rangeText(reading: Reading, unit: string): string {
-  return `Between ${oneDecimal(reading.min)} and ${oneDecimal(reading.max)} ${unit}`;
+  return `Between ${oneDecimal(reading.min)} and ${withUnit(oneDecimal(reading.max), unit)}`;
 }
 
 export function rainText({ rainReadings, readings }: WeatherSummary): string {
