@@ -17,8 +17,14 @@ export function Layout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
       <Header />
-      <main className="mx-auto w-full max-w-310 flex-1 px-4 py-8 md:px-10 md:py-10 md:pb-16">
+      <main id="main" tabIndex={-1} className="mx-auto outline-none w-full max-w-310 flex-1 px-4 py-8 md:px-10 md:py-10 md:pb-16">
         <Outlet />
       </main>
       <Footer />
