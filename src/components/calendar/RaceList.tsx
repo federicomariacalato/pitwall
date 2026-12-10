@@ -6,7 +6,7 @@ import { RaceRow, type WinnersStatus } from "./RaceRow";
 
 type RaceListProps = {
   races: Race[];
-  winners: Map<string, RaceResult>;
+  winners: Map<string, RaceResult[]>;
   winnersStatus: WinnersStatus;
   nextRound?: string;
   now: Date;
@@ -33,7 +33,7 @@ export function RaceList({ races, winners, winnersStatus, nextRound, now }: Race
           <RaceRow
             key={race.round}
             race={race}
-            winner={winners.get(race.round)}
+            winners={winners.get(race.round)}
             winnersStatus={winnersStatus}
             isNext={race.round === nextRound}
             now={now}

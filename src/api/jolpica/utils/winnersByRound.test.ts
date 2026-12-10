@@ -17,8 +17,17 @@ describe("winnersByRound", () => {
 
     const result = winnersByRound([makeRace("1", [russell]), makeRace("2", [antonelli])]);
 
-    expect(result.get("1")).toBe(russell);
-    expect(result.get("2")).toBe(antonelli);
+    expect(result.get("1")).toEqual([russell]);
+    expect(result.get("2")).toEqual([antonelli]);
+  });
+
+  it("returns every driver of a shared winning car", () => {
+    const fangio = makeResult("fangio");
+    const fagioli = makeResult("fagioli");
+
+    const result = winnersByRound([makeRace("4", [fangio, fagioli])]);
+
+    expect(result.get("4")).toEqual([fangio, fagioli]);
   });
 
   it("skips a race that has no published results", () => {

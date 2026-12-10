@@ -4,6 +4,7 @@ import type { Race } from "@/api/jolpica/types/race.types";
 import type { RaceResult } from "@/api/jolpica/types/results.types";
 import { daysUntilRace } from "@/api/jolpica/utils/daysUntilRace";
 import { isRaceCompleted } from "@/api/jolpica/utils/isRaceCompleted";
+import { joinUnique } from "@/api/jolpica/utils/sharedDrives";
 import { sessionDateTime, sessionDay, sessionTime } from "@/api/jolpica/utils/sessionLabels";
 import { daysLabel } from "@/lib/daysLabel";
 import { teamColor } from "@/lib/teamColors";
@@ -15,7 +16,7 @@ export type WinnersStatus = "pending" | "error" | "success";
 
 type RaceRowProps = {
   race: Race;
-  winner?: RaceResult;
+  winners?: RaceResult[];
   winnersStatus: WinnersStatus;
   isNext: boolean;
   now: Date;
@@ -25,7 +26,7 @@ type RaceOutcomeProps = RaceRowProps & {
   isCompleted: boolean;
 };
 
-function RaceOutcome({ race, winner, winnersStatus, isNext, now, isCompleted }: RaceOutcomeProps) {
+function RaceOutcome({ race, winners, winnersStatus, isNext, now, isCompleted }: RaceOutcomeProps) {
   if (!isCompleted) {
     const label = daysLabel(daysUntilRace(race, now));
 
@@ -40,16 +41,18 @@ function RaceOutcome({ race, winner, winnersStatus, isNext, now, isCompleted }: 
     return <span className="text-sm text-muted-foreground">{label}</span>;
   }
 
-  if (winner) {
+  if (winners && winners.length > 0) {
     return (
       <span className="flex min-w-0 items-center gap-2.5">
         <span
           aria-hidden="true"
           className="size-2.5 shrink-0 rounded-full"
-          style={{ backgroundColor: teamColor(winner.Constructor.constructorId) }}
+          style={{ backgroundColor: teamColor(winners[0].Constructor.constructorId) }}
         />
-        <span className="font-semibold">{winner.Driver.familyName}</span>
-        <span className="truncate text-[13px] text-muted-foreground">{winner.Constructor.name}</span>
+        <span className="font-semibold">{joinUnique(winners.map((winner) => winner.Driver.familyName))}</span>
+        <span className="truncate text-[13px] text-muted-foreground">
+          {joinUnique(winners.map((winner) => winner.Constructor.name))}
+        </span>
       </span>
     );
   }
