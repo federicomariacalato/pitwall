@@ -11,8 +11,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
-function climbText(climb: Climb | undefined): string {
-  if (!climb) return "No other driver gained places";
+function climbText(climb: Climb): string {
   return `${climb.result.Driver.familyName} · P${climb.result.grid} to P${climb.result.position}`;
 }
 
@@ -26,14 +25,17 @@ type RaceFactsProps = {
 export function RaceFacts({ climbs, leader, results, totalLaps }: RaceFactsProps) {
   const leaderResult = results.find((result) => Number(result.number) === leader?.driverNumber);
   const ledAll = leader !== undefined && leader.laps >= totalLaps;
+  const [first, second] = climbs;
 
   return (
     <dl className="grid gap-2.5 md:grid-cols-[repeat(auto-fit,minmax(220px,1fr))] md:gap-3">
-      <Fact
-        label="Biggest climb"
-        value={climbs[0] ? climbText(climbs[0]) : "No driver gained places"}
-      />
-      {climbs[0] && <Fact label="Second biggest climb" value={climbText(climbs[1])} />}
+      <Fact label="Biggest climb" value={first ? climbText(first) : "No driver gained places"} />
+      {first && (
+        <Fact
+          label="Second biggest climb"
+          value={second ? climbText(second) : "No other driver gained places"}
+        />
+      )}
       <Fact
         label={ledAll ? "Led every lap" : "Most laps led"}
         value={
