@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockFetch } from "@/test/mockFetch";
-import { isOpenF1Error, openF1Fetch } from "./client";
+import { isOpenF1Error, openF1Fetch, openF1Rows } from "./client";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -47,5 +47,25 @@ describe("openF1Fetch", () => {
 describe("isOpenF1Error", () => {
   it("does not take a plain error for an OpenF1 error", () => {
     expect(isOpenF1Error(new Error("boom"))).toBe(false);
+  });
+});
+
+describe("openF1Rows", () => {
+  it("returns the rows of the response", async () => {
+    mockFetch({ ok: true, json: async () => [{ lap_number: 1 }] });
+
+    await expect(openF1Rows("/laps")).resolves.toEqual([{ lap_number: 1 }]);
+  });
+
+  it("returns an empty list when OpenF1 answers that nothing was found", async () => {
+    mockFetch({ ok: false, status: 404, statusText: "Not Found" });
+
+    await expect(openF1Rows("/laps?session_key=1")).resolves.toEqual([]);
+  });
+
+  it("rejects on any other error", async () => {
+    mockFetch({ ok: false, status: 500, statusText: "Server error" });
+
+    await expect(openF1Rows("/laps")).rejects.toThrow("Request failed: 500");
   });
 });

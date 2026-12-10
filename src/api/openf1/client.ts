@@ -35,3 +35,12 @@ export async function openF1Fetch<T>(path: string, signal?: AbortSignal): Promis
 
   return (await response.json()) as T;
 }
+
+export async function openF1Rows<T>(path: string, signal?: AbortSignal): Promise<T[]> {
+  try {
+    return await openF1Fetch<T[]>(path, signal);
+  } catch (error) {
+    if (isOpenF1Error(error) && error.status === 404) return [];
+    throw error;
+  }
+}
