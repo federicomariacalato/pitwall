@@ -4,6 +4,7 @@ import { useCalendar } from "@/api/jolpica/hooks/useCalendar";
 import { upcomingRaces } from "@/api/jolpica/utils/upcomingRaces";
 import { QueryErrorState } from "../QueryErrorState";
 import { UpcomingRaceItem } from "./UpcomingRaceItem";
+import { useSeason } from "@/hooks/useSeason";
 
 const UPCOMING_COUNT = 4;
 
@@ -57,7 +58,8 @@ function UpcomingRacesSkeleton() {
 }
 
 export function UpcomingRacesCard() {
-  const { data, error, isPending, refetch } = useCalendar();
+  const { season } = useSeason();
+  const { data, error, isPending, refetch } = useCalendar(season);
   const [now] = useState(() => new Date());
 
   if (error) return <QueryErrorState error={error} refetch={refetch} />;

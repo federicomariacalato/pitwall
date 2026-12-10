@@ -13,14 +13,16 @@ import { CalendarSkeleton } from "@/components/calendar/CalendarSkeleton";
 import { RaceList } from "@/components/calendar/RaceList";
 import { WinnersErrorNotice } from "@/components/calendar/WinnersErrorNotice";
 import { QueryErrorState } from "@/components/QueryErrorState";
+import { useSeason } from "@/hooks/useSeason";
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 const pageClass = "flex flex-col gap-6 md:gap-7";
 
 export function Calendar() {
-  const calendar = useCalendar();
-  const raceWinners = useRaceWinners();
+  const { season } = useSeason();
+  const calendar = useCalendar(season);
+  const raceWinners = useRaceWinners(season);
   const [now] = useState(() => new Date());
   const [filter, setFilter] = useState<CalendarFilter>("all");
 

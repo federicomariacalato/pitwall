@@ -7,20 +7,22 @@ import type {
 } from "../types/standings.types";
 
 export async function fetchDriverStandings(
+  season = "current",
   signal?: AbortSignal,
 ): Promise<DriverStanding[]> {
   const data = await jolpicaFetch<DriverStandingsResponse>(
-    "/current/driverstandings.json?limit=100",
+    `/${season}/driverstandings.json?limit=100`,
     signal,
   );
   return data.MRData.StandingsTable.StandingsLists[0]?.DriverStandings ?? [];
 }
 
 export async function fetchConstructorStandings(
+  season = "current",
   signal?: AbortSignal,
 ): Promise<ConstructorStanding[]> {
   const data = await jolpicaFetch<ConstructorStandingsResponse>(
-    "/current/constructorstandings.json?limit=100",
+    `/${season}/constructorstandings.json?limit=100`,
     signal,
   );
   return (

@@ -4,17 +4,19 @@ import { teamColor } from "@/lib/teamColors";
 import { QueryErrorState } from "../QueryErrorState";
 import { StandingBar } from "./StandingBar";
 import { StandingsSection } from "./StandingsSection";
+import { useSeason } from "@/hooks/useSeason";
 
 const rowClass =
   "grid grid-cols-[18px_84px_minmax(0,1fr)_40px] items-center gap-2.5 md:grid-cols-[22px_96px_minmax(0,1fr)_44px] md:gap-3";
 
 export function ConstructorStandingsList() {
+  const { season } = useSeason();
   const {
     data: constructors,
     error,
     isPending,
     refetch,
-  } = useConstructorStandings();
+  } = useConstructorStandings(season);
 
   if (error) return <QueryErrorState error={error} refetch={refetch} />;
 

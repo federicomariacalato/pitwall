@@ -7,7 +7,7 @@ function calendarStaleTime(season: string): number {
   return Number.isInteger(year) && year < new Date().getFullYear() ? Infinity : HOUR;
 }
 
-export function useCalendar(season = "current") {
+export function useCalendar(season: string) {
   return useQuery({
     queryKey: ["jolpica", "calendar", season],
     queryFn: ({ signal }) => fetchCalendar(season, signal),

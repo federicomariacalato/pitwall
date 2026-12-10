@@ -14,6 +14,20 @@ afterEach(() => {
 });
 
 describe("fetchDriverStandings", () => {
+  it("requests the given season", async () => {
+    const fetchMock = mockFetch({
+      ok: true,
+      json: async () => ({
+        MRData: { StandingsTable: { season: "1950", StandingsLists: [] } },
+      }),
+    });
+
+    await fetchDriverStandings("1950");
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "https://api.jolpi.ca/ergast/f1/1950/driverstandings.json?limit=100",
+    );
+  });
+
   it("returns the driver standings of the response", async () => {
     const driversStanding: DriverStanding[] = [
       {
@@ -102,6 +116,20 @@ describe("fetchDriverStandings", () => {
 });
 
 describe("fetchConstructorStandings", () => {
+  it("requests the given season", async () => {
+    const fetchMock = mockFetch({
+      ok: true,
+      json: async () => ({
+        MRData: { StandingsTable: { season: "1950", StandingsLists: [] } },
+      }),
+    });
+
+    await fetchConstructorStandings("1950");
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "https://api.jolpi.ca/ergast/f1/1950/constructorstandings.json?limit=100",
+    );
+  });
+
   it("returns the constructor standings of the response", async () => {
     const constructorStandings: ConstructorStanding[] = [
       {

@@ -9,6 +9,7 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
+import { useSeason } from "@/hooks/useSeason";
 
 
 function LastRaceSkeleton() {
@@ -48,7 +49,8 @@ function NoRaceYet() {
 }
 
 export function LastRaceCard() {
-  const { data: race, isPending, error, refetch } = useLastRace();
+  const { season } = useSeason();
+  const { data: race, isPending, error, refetch } = useLastRace(season);
 
   if (error) return <QueryErrorState error={error} refetch={refetch} />;
 

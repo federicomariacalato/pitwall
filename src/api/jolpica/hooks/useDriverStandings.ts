@@ -2,10 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchDriverStandings } from "../services/standingsServices";
 import { HOUR } from "@/lib/time";
 
-export function useDriverStandings() {
+export function useDriverStandings(season: string) {
   return useQuery({
-    queryKey: ["jolpica", "driverStandings"],
-    queryFn: ({ signal }) => fetchDriverStandings(signal),
+    queryKey: ["jolpica", "driverStandings", season],
+    queryFn: ({ signal }) => fetchDriverStandings(season, signal),
     staleTime: HOUR,
   });
 }

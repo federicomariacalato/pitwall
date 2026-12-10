@@ -8,6 +8,20 @@ afterEach(() => {
 });
 
 describe("fetchLastRace", () => {
+  it("requests the given season", async () => {
+    const fetchMock = mockFetch({
+      ok: true,
+      json: async () => ({
+        MRData: { RaceTable: { season: "1950", Races: [] } },
+      }),
+    });
+
+    await fetchLastRace("1950");
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "https://api.jolpi.ca/ergast/f1/1950/last/results.json?limit=100",
+    );
+  });
+
   it("returns the first race of the response", async () => {
     const races = [
       { season: "2026", round: "1", raceName: "Italian Grand Prix" },
@@ -50,6 +64,20 @@ describe("fetchLastRace", () => {
 });
 
 describe("fetchRaceWinners", () => {
+  it("requests the given season", async () => {
+    const fetchMock = mockFetch({
+      ok: true,
+      json: async () => ({
+        MRData: { RaceTable: { season: "1950", Races: [] } },
+      }),
+    });
+
+    await fetchRaceWinners("1950");
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "https://api.jolpi.ca/ergast/f1/1950/results/1.json?limit=100",
+    );
+  });
+
   it("returns the race winners of the response", async () => {
     const raceWinners = [
       {

@@ -10,6 +10,7 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
+import { useSeason } from "@/hooks/useSeason";
 
 const bannerClass =
   "w-full flex-row items-center gap-4 py-3.5 text-left shadow-lg shadow-black/40 [--card-spacing:--spacing(4)] md:[--card-spacing:--spacing(5)] max-sm:flex-col max-sm:items-stretch";
@@ -55,7 +56,8 @@ function SeasonFinished() {
 }
 
 export function NextRaceCard() {
-  const { data, isPending, error, refetch } = useCalendar();
+  const { season } = useSeason();
+  const { data, isPending, error, refetch } = useCalendar(season);
   const [now] = useState(() => new Date());
 
   if (error) return <QueryErrorState error={error} refetch={refetch} />;
