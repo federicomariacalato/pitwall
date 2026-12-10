@@ -15,6 +15,7 @@ import { driverName } from "@/api/jolpica/utils/driverName";
 import { cn } from "@/lib/utils";
 import { teamColor } from "@/lib/teamColors";
 import { sectionClass } from "../sectionClass";
+import { useSeason } from "@/hooks/useSeason";
 
 type LastRaceContentProps = {
   race: RaceWithResults;
@@ -67,6 +68,7 @@ function PodiumRow({ result }: PodiumRowProps) {
 }
 
 export function LastRaceContent({ race }: LastRaceContentProps) {
+  const { pathFor } = useSeason();
   const startsAt = sessionStart(race);
 
   return (
@@ -87,7 +89,7 @@ export function LastRaceContent({ race }: LastRaceContentProps) {
           </CardDescription>
         </div>
         <Link
-          to="/race/last"
+          to={pathFor("/race/last")}
           className="text-sm font-medium whitespace-nowrap text-primary hover:underline max-md:hidden"
         >
           Full results →
@@ -101,7 +103,7 @@ export function LastRaceContent({ race }: LastRaceContentProps) {
         </ol>
       </CardContent>
       <Link
-        to="/race/last"
+        to={pathFor("/race/last")}
         className="flex min-h-12 items-center justify-center rounded-[10px] bg-secondary font-semibold text-primary md:hidden"
       >
         Full race details →

@@ -16,6 +16,8 @@ type UpcomingRacesSectionProps = {
 };
 
 function UpcomingRacesSection({ children }: UpcomingRacesSectionProps) {
+  const { pathFor } = useSeason();
+
   return (
     <section className="flex flex-col gap-3.5 md:gap-4">
       <div className="flex items-end justify-between gap-4">
@@ -23,7 +25,7 @@ function UpcomingRacesSection({ children }: UpcomingRacesSectionProps) {
           Upcoming races
         </h2>
         <Link
-          to="/calendar"
+          to={pathFor("/calendar")}
           className="text-sm font-medium whitespace-nowrap text-primary hover:underline max-md:hidden"
         >
           Full calendar →
@@ -31,7 +33,7 @@ function UpcomingRacesSection({ children }: UpcomingRacesSectionProps) {
       </div>
       {children}
       <Link
-        to="/calendar"
+        to={pathFor("/calendar")}
         className="flex min-h-12 items-center justify-center rounded-[10px] bg-secondary font-semibold text-primary md:hidden"
       >
         Full calendar →

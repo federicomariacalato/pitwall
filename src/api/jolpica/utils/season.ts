@@ -21,3 +21,7 @@ export function isPastSeason(season: string, now: Date): boolean {
 export function seasonStaleTime(season: string, now: Date): number {
   return isPastSeason(season, now) ? Infinity : HOUR;
 }
+
+export function seasonPath(path: string, season: string): string {
+  return season === CURRENT_SEASON ? path : `${path}?${SEASON_PARAM}=${season}`;
+}

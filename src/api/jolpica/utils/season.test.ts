@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { CURRENT_SEASON, isPastSeason, parseSeason, seasonStaleTime, withSeason } from "./season";
+import {
+  CURRENT_SEASON,
+  isPastSeason,
+  parseSeason,
+  seasonPath,
+  seasonStaleTime,
+  withSeason,
+} from "./season";
 import { HOUR } from "@/lib/time";
 
 describe("parseSeason", () => {
@@ -66,5 +73,15 @@ describe("seasonStaleTime", () => {
   it("refreshes the running season after an hour", () => {
     expect(seasonStaleTime("2026", now)).toBe(HOUR);
     expect(seasonStaleTime(CURRENT_SEASON, now)).toBe(HOUR);
+  });
+});
+
+describe("seasonPath", () => {
+  it("adds the season to the path", () => {
+    expect(seasonPath("/race/3", "1950")).toBe("/race/3?season=1950");
+  });
+
+  it("leaves the path alone for the current season", () => {
+    expect(seasonPath("/calendar", CURRENT_SEASON)).toBe("/calendar");
   });
 });

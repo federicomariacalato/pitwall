@@ -1,6 +1,11 @@
 import { useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
-import { parseSeason, SEASON_PARAM, withSeason } from "@/api/jolpica/utils/season";
+import {
+  parseSeason,
+  SEASON_PARAM,
+  seasonPath,
+  withSeason,
+} from "@/api/jolpica/utils/season";
 
 export function useSeason() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -11,5 +16,7 @@ export function useSeason() {
     [setSearchParams],
   );
 
-  return { season, setSeason };
+  const pathFor = useCallback((path: string) => seasonPath(path, season), [season]);
+
+  return { season, setSeason, pathFor };
 }

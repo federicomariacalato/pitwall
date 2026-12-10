@@ -1,7 +1,10 @@
 import { NavLink } from "react-router-dom";
 import { navItems } from "./navItems";
+import { useSeason } from "@/hooks/useSeason";
 
 export function MobileNavbar() {
+  const { pathFor } = useSeason();
+
   return (
     <nav
       aria-label="Main"
@@ -10,7 +13,7 @@ export function MobileNavbar() {
       {navItems.map(({ to, label, icon: Icon }) => (
         <NavLink
           key={to}
-          to={to}
+          to={pathFor(to)}
           end={to === "/"}
           className={({ isActive }) =>
             `flex flex-col items-center justify-center gap-0.5 text-xs transition-colors ${

@@ -10,6 +10,7 @@ import { daysLabel } from "@/lib/daysLabel";
 import { teamColor } from "@/lib/teamColors";
 import { cn } from "@/lib/utils";
 import { raceGridClass } from "./raceGrid";
+import { useSeason } from "@/hooks/useSeason";
 
 export type WinnersStatus = "pending" | "error" | "success";
 
@@ -77,11 +78,13 @@ const rowClass = cn(
 const nextRowClass = "border-primary/50 bg-primary/8 lg:bg-primary/8";
 
 function RaceRowFrame({ race, isCompleted, isNext, children }: RaceRowFrameProps) {
+  const { pathFor } = useSeason();
+
   if (!isCompleted) return <div className={cn(rowClass, isNext && nextRowClass)}>{children}</div>;
 
   return (
     <Link
-      to={`/race/${race.round}`}
+      to={pathFor(`/race/${race.round}`)}
       className={cn(
         rowClass,
         "transition-colors hover:border-primary/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none lg:hover:bg-secondary/60 lg:focus-visible:ring-inset",

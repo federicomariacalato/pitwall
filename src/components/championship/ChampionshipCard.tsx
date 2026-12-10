@@ -3,8 +3,11 @@ import { Card, CardContent, CardHeader } from "../ui/card";
 import { sectionClass } from "../sectionClass";
 import { DriverStandingsList } from "./DriverStandingsList";
 import { ConstructorStandingsList } from "./ConstructorStandingsList";
+import { useSeason } from "@/hooks/useSeason";
 
 export function ChampionshipCard() {
+  const { pathFor } = useSeason();
+
   return (
     <Card className={sectionClass}>
       <CardHeader className="flex items-end justify-between gap-4 px-0 md:px-(--card-spacing)">
@@ -12,7 +15,7 @@ export function ChampionshipCard() {
           Championship
         </h2>
         <Link
-          to="/standings"
+          to={pathFor("/standings")}
           className="text-sm font-medium whitespace-nowrap text-primary hover:underline max-md:hidden"
         >
           Full standings →
@@ -23,7 +26,7 @@ export function ChampionshipCard() {
         <ConstructorStandingsList />
       </CardContent>
       <Link
-        to="/standings"
+        to={pathFor("/standings")}
         className="flex min-h-12 items-center justify-center rounded-[10px] bg-secondary font-semibold text-primary md:hidden"
       >
         Full standings →
