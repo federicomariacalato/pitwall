@@ -1,5 +1,6 @@
 import { useDriverStandings } from "@/api/jolpica/hooks/useDriverStandings";
 import { driverCode } from "@/api/jolpica/utils/driverName";
+import { latestTeam } from "@/api/jolpica/utils/driverTeams";
 import { standingBar } from "@/api/jolpica/utils/standingBar";
 import { teamColor } from "@/lib/teamColors";
 import { QueryErrorState } from "../QueryErrorState";
@@ -60,7 +61,7 @@ export function DriverStandingsList({ season }: DriverStandingsListProps) {
             </span>
             <StandingBar
               percent={standingBar(driver.points, drivers[0].points)}
-              color={teamColor(driver.Constructors[0]?.constructorId)}
+              color={teamColor(latestTeam(driver.Constructors)?.constructorId)}
             />
             <span className="text-right font-semibold tabular-nums">
               {driver.points}
