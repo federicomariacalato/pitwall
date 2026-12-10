@@ -19,6 +19,7 @@ import { useSeason } from "@/hooks/useSeason";
 
 type LastRaceContentProps = {
   race: RaceWithResults;
+  isFinal: boolean;
 };
 
 type PodiumRowProps = {
@@ -67,7 +68,7 @@ function PodiumRow({ result }: PodiumRowProps) {
   );
 }
 
-export function LastRaceContent({ race }: LastRaceContentProps) {
+export function LastRaceContent({ race, isFinal }: LastRaceContentProps) {
   const { pathFor } = useSeason();
   const startsAt = sessionStart(race);
 
@@ -76,7 +77,7 @@ export function LastRaceContent({ race }: LastRaceContentProps) {
       <CardHeader className="flex items-end justify-between gap-4 px-0 md:px-(--card-spacing)">
         <div className="flex min-w-0 flex-col gap-1">
           <p className="font-heading text-xs font-semibold tracking-[0.2em] text-primary uppercase">
-            Last race · Round {race.round}
+            {isFinal ? "Final race" : "Last race"} · Round {race.round}
           </p>
           <CardTitle className="font-heading text-[28px] leading-[1.05] font-bold tracking-wide uppercase md:text-[32px]">
             {race.raceName}

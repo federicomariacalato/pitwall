@@ -48,7 +48,11 @@ function NoRaceYet() {
   );
 }
 
-export function LastRaceCard() {
+type LastRaceCardProps = {
+  isFinal: boolean;
+};
+
+export function LastRaceCard({ isFinal }: LastRaceCardProps) {
   const { season } = useSeason();
   const { data: race, isPending, error, refetch } = useLastRace(season);
 
@@ -58,5 +62,5 @@ export function LastRaceCard() {
 
   if (!race) return <NoRaceYet />;
 
-  return <LastRaceContent race={race} />;
+  return <LastRaceContent race={race} isFinal={isFinal} />;
 }

@@ -11,6 +11,7 @@ import { useCountdown } from "@/hooks/useCountdown";
 import { sessionStart } from "@/api/jolpica/utils/sessionStart";
 import { startFormat } from "@/lib/dateFormat";
 import { cn } from "@/lib/utils";
+import { bannerClass } from "../bannerClass";
 
 type NextRaceContentProps = {
   race: Race;
@@ -53,7 +54,7 @@ export function NextRaceContent({ race }: NextRaceContentProps) {
   const { Location } = race.Circuit;
 
   return (
-    <Card className="w-full flex-row items-center gap-4 py-3.5 text-left shadow-lg shadow-black/40 [--card-spacing:--spacing(4)] md:[--card-spacing:--spacing(5)] max-sm:flex-col max-sm:items-stretch">
+    <Card className={bannerClass}>
       <div className="ml-(--card-spacing) flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary md:size-11 max-sm:hidden">
         <Flag className="size-5 md:size-5.5" />
       </div>

@@ -4,6 +4,7 @@ import { NextRaceContent } from "./NextRaceContent";
 import { nextRace } from "@/api/jolpica/utils/nextRace";
 import { useState } from "react";
 import { QueryErrorState } from "../QueryErrorState";
+import { bannerClass } from "../bannerClass";
 import {
   Card,
   CardHeader,
@@ -11,9 +12,6 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { useSeason } from "@/hooks/useSeason";
-
-const bannerClass =
-  "w-full flex-row items-center gap-4 py-3.5 text-left shadow-lg shadow-black/40 [--card-spacing:--spacing(4)] md:[--card-spacing:--spacing(5)] max-sm:flex-col max-sm:items-stretch";
 
 function NextRaceSkeleton() {
   return (
