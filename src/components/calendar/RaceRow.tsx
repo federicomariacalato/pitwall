@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import type { Race } from "@/api/jolpica/types/race.types";
 import type { RaceResult } from "@/api/jolpica/types/results.types";
 import { daysUntilRace } from "@/api/jolpica/utils/daysUntilRace";
@@ -6,6 +8,7 @@ import { sessionStart } from "@/api/jolpica/utils/sessionStart";
 import { raceDayFormat, raceTimeFormat } from "@/lib/dateFormat";
 import { daysLabel } from "@/lib/daysLabel";
 import { teamColor } from "@/lib/teamColors";
+import { cn } from "@/lib/utils";
 
 export type WinnersStatus = "pending" | "error" | "success";
 
@@ -48,27 +51,50 @@ function RaceOutcome({ race, winner, winnersStatus, isNext, now }: RaceRowProps)
   return <span className="text-sm text-muted-foreground">—</span>;
 }
 
+type RaceRowFrameProps = {
+  race: Race;
+  isCompleted: boolean;
+  children: ReactNode;
+};
+
+const rowClass = "flex flex-col gap-1 rounded-xl border border-border bg-card px-4 py-3.5";
+
+function RaceRowFrame({ race, isCompleted, children }: RaceRowFrameProps) {
+  if (!isCompleted) return <div className={rowClass}>{children}</div>;
+
+  return (
+    <Link
+      to={`/race/${race.round}`}
+      className={cn(rowClass, "transition-colors hover:border-primary/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none")}
+    >
+      {children}
+    </Link>
+  );
+}
+
 export function RaceRow(props: RaceRowProps) {
-  const { race } = props;
+  const { race, now } = props;
   const startsAt = sessionStart(race);
   const { circuitName, Location } = race.Circuit;
 
   return (
-    <li className="flex flex-col gap-1 rounded-xl border border-border bg-card px-4 py-3.5">
-      <span className="font-heading text-[13px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-        Round {race.round}
-      </span>
-      <span className="font-semibold">{race.raceName}</span>
-      <span className="text-[13px] text-muted-foreground">
-        {circuitName} · {Location.locality}, {Location.country}
-      </span>
-      <span className="text-sm">
-        <time dateTime={startsAt.toISOString()}>
-          {raceDayFormat.format(startsAt)} · {raceTimeFormat.format(startsAt)}
-        </time>
-        {race.Sprint && <span className="ml-2 text-xs font-semibold text-primary uppercase">Sprint</span>}
-      </span>
-      <RaceOutcome {...props} />
+    <li>
+      <RaceRowFrame race={race} isCompleted={isRaceCompleted(race, now)}>
+        <span className="font-heading text-[13px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+          Round {race.round}
+        </span>
+        <span className="font-semibold">{race.raceName}</span>
+        <span className="text-[13px] text-muted-foreground">
+          {circuitName} · {Location.locality}, {Location.country}
+        </span>
+        <span className="text-sm">
+          <time dateTime={startsAt.toISOString()}>
+            {raceDayFormat.format(startsAt)} · {raceTimeFormat.format(startsAt)}
+          </time>
+          {race.Sprint && <span className="ml-2 text-xs font-semibold text-primary uppercase">Sprint</span>}
+        </span>
+        <RaceOutcome {...props} />
+      </RaceRowFrame>
     </li>
   );
 }
