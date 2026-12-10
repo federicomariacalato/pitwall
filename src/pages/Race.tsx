@@ -1,10 +1,16 @@
+import { useState } from "react";
 import { Outlet, useParams } from "react-router-dom";
 import { useCalendar } from "@/api/jolpica/hooks/useCalendar";
 import { useRaceResults } from "@/api/jolpica/hooks/useRaceResults";
 import type { RaceWithResults } from "@/api/jolpica/types/results.types";
+import { missingRace } from "@/api/jolpica/utils/missingRace";
 import { raceOfRound } from "@/api/jolpica/utils/raceOfRound";
-import { parseRound } from "@/api/jolpica/utils/round";
+import { LAST_ROUND, parseRound } from "@/api/jolpica/utils/round";
+import { QueryErrorState } from "@/components/QueryErrorState";
+import { MissingRaceMessage } from "@/components/race/MissingRaceMessage";
 import { RaceHeader } from "@/components/race/RaceHeader";
+import { RaceMessage } from "@/components/race/RaceMessage";
+import { RaceSkeleton } from "@/components/race/RaceSkeleton";
 import { RaceTabs } from "@/components/race/RaceTabs";
 import { useSeason } from "@/hooks/useSeason";
 
@@ -12,20 +18,61 @@ export type RaceOutletContext = {
   race: RaceWithResults;
 };
 
+const pageClass = "flex flex-col gap-7 md:gap-8";
+
 export function Race() {
   const { season } = useSeason();
   const { round: param } = useParams();
+  const [now] = useState(() => new Date());
   const round = parseRound(param);
   const results = useRaceResults(season, round);
   const calendar = useCalendar(season);
   const race = results.data;
-  const scheduled = raceOfRound(calendar.data ?? [], race?.round);
+  const scheduledRound = round === LAST_ROUND ? race?.round : round;
+  const scheduled = raceOfRound(calendar.data ?? [], scheduledRound);
+
+  if (!round) {
+    return (
+      <div className={pageClass}>
+        <RaceHeader />
+        <RaceMessage title="Race not found">That address doesn't point to a race.</RaceMessage>
+      </div>
+    );
+  }
+
+  if (results.error) {
+    return (
+      <div className={pageClass}>
+        <RaceHeader race={scheduled} />
+        <QueryErrorState error={results.error} refetch={results.refetch} />
+      </div>
+    );
+  }
+
+  if (results.isPending || (!race && calendar.isPending)) {
+    return (
+      <div className={pageClass}>
+        <RaceHeader race={scheduled} />
+        <RaceSkeleton />
+      </div>
+    );
+  }
+
+  if (!race) {
+    const reason = missingRace(round, scheduled, calendar.isSuccess, now);
+    return (
+      <div className={pageClass}>
+        <RaceHeader race={scheduled} />
+        <MissingRaceMessage reason={reason} scheduled={scheduled} />
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-7 md:gap-8">
-      <RaceHeader race={scheduled ?? race} laps={race?.Results[0]?.laps} />
-      {round && <RaceTabs round={round} />}
-      {race && <Outlet context={{ race } satisfies RaceOutletContext} />}
+    <div className={pageClass}>
+      <RaceHeader race={scheduled ?? race} laps={race.Results[0]?.laps} />
+      <RaceTabs round={round} />
+      <Outlet context={{ race } satisfies RaceOutletContext} />
     </div>
   );
 }
