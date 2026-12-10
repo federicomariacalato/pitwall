@@ -11,7 +11,12 @@ export function RaceLaps() {
 
   return (
     <div className={pageClass}>
-      <LapComparisonSection results={race.Results} sessionKey={sessionKey} staleTime={staleTime} />
+      <LapComparisonSection
+        key={`${race.season}-${race.round}`}
+        results={race.Results}
+        sessionKey={sessionKey}
+        staleTime={staleTime}
+      />
     </div>
   );
 }
