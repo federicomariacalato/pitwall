@@ -37,11 +37,15 @@ function RaceOutcome({ race, winner, winnersStatus, isNext, now }: RaceRowProps)
     );
   }
 
+  if (winnersStatus === "pending") {
+    return <span aria-hidden="true" className="h-4 w-36 animate-pulse rounded bg-secondary" />;
+  }
+
   if (winnersStatus === "success") {
     return <span className="text-sm text-muted-foreground">Result pending</span>;
   }
 
-  return null;
+  return <span className="text-sm text-muted-foreground">—</span>;
 }
 
 export function RaceRow(props: RaceRowProps) {
