@@ -1,0 +1,13 @@
+export const CURRENT_SEASON = "current";
+export const SEASON_PARAM = "season";
+
+export function parseSeason(value: string | null): string {
+  return value && /^\d{4}$/.test(value) ? value : CURRENT_SEASON;
+}
+
+export function withSeason(params: URLSearchParams, season: string): URLSearchParams {
+  const next = new URLSearchParams(params);
+  if (season === CURRENT_SEASON) next.delete(SEASON_PARAM);
+  else next.set(SEASON_PARAM, season);
+  return next;
+}
