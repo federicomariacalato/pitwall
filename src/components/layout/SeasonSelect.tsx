@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCalendar } from "@/api/jolpica/hooks/useCalendar";
 import { useSeasons } from "@/api/jolpica/hooks/useSeasons";
 import { CURRENT_SEASON } from "@/api/jolpica/utils/season";
@@ -25,14 +25,24 @@ export function SeasonSelect() {
   const latest = seasons.data?.[0];
   const value = season === latest ? CURRENT_SEASON : season;
   const listRef = useRef<HTMLDivElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+
+  function scrollToSelected() {
+    listRef.current?.querySelector("[data-selected]")?.scrollIntoView({ block: "nearest" });
+  }
+
+  useEffect(() => {
+    if (isOpen && seasons.data) scrollToSelected();
+  }, [isOpen, seasons.data]);
 
   function handleOpenChange(open: boolean) {
     setWantsList(true);
+    setIsOpen(open);
     if (open && seasons.isError) seasons.refetch();
   }
 
   function showSelected(open: boolean) {
-    if (open) listRef.current?.querySelector("[data-selected]")?.scrollIntoView({ block: "nearest" });
+    if (open) scrollToSelected();
   }
 
   return (
