@@ -58,7 +58,7 @@ function RaceOutcome({ race, winners, winnersStatus, isNext, now, isCompleted }:
   }
 
   if (winnersStatus === "pending") {
-    return <span aria-hidden="true" className="h-4 w-36 animate-pulse rounded bg-secondary" />;
+    return <span aria-hidden="true" className="my-1 h-4 w-36 animate-pulse rounded bg-secondary" />;
   }
 
   if (winnersStatus === "success") {

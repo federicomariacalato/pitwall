@@ -3,12 +3,14 @@ import type { CalendarSummary } from "@/api/jolpica/utils/calendarSummary";
 type CalendarHeaderProps = {
   season?: string;
   summary?: CalendarSummary;
+  isLoading?: boolean;
 };
 
-export function CalendarHeader({ season, summary }: CalendarHeaderProps) {
+export function CalendarHeader({ season, summary, isLoading = false }: CalendarHeaderProps) {
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-6">
       <div className="flex flex-col gap-1.5">
+        {isLoading && <div aria-hidden="true" className="h-[15px] w-24 animate-pulse rounded bg-secondary" />}
         {season && (
           <p className="font-heading text-xs font-semibold tracking-[0.2em] text-primary uppercase">
             Season {season}
@@ -18,6 +20,12 @@ export function CalendarHeader({ season, summary }: CalendarHeaderProps) {
           Calendar
         </h1>
       </div>
+      {isLoading && (
+        <div aria-hidden="true" className="flex w-full flex-col gap-2 md:w-80">
+          <div className="h-5 animate-pulse rounded bg-secondary" />
+          <div className="h-2 rounded bg-secondary" />
+        </div>
+      )}
       {summary && (
         <div className="flex w-full flex-col gap-2 md:w-80">
           <div className="flex justify-between gap-4 text-sm text-muted-foreground">

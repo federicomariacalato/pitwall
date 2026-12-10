@@ -50,7 +50,7 @@ export function Calendar() {
   if (calendar.isPending) {
     return (
       <div className={pageClass}>
-        <CalendarHeader />
+        <CalendarHeader isLoading />
         <CalendarSkeleton />
       </div>
     );
