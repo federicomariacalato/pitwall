@@ -11,7 +11,7 @@ export type DriverStanding = {
 };
 
 export type ConstructorStanding = {
-  position: string;
+  position?: string;
   positionText: string;
   Constructor: Constructor;
   points: string;

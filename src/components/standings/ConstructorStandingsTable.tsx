@@ -1,5 +1,6 @@
 import type { ConstructorStanding } from "@/api/jolpica/types/standings.types";
 import { standingBar } from "@/api/jolpica/utils/standingBar";
+import { standingPositionLabel } from "@/api/jolpica/utils/standingPositionLabel";
 import { teamColor } from "@/lib/teamColors";
 import { cn } from "@/lib/utils";
 import { PointsBar } from "./PointsBar";
@@ -49,9 +50,15 @@ export function ConstructorStandingsTable({ standings }: ConstructorStandingsTab
           {standings.map((standing, index) => (
             <tr key={standing.Constructor.constructorId} className={rowClass}>
               <td
-                className={cn(cellClass, firstCellClass, positionClass, index === 0 && "text-primary")}
+                className={cn(
+                  cellClass,
+                  firstCellClass,
+                  positionClass,
+                  index === 0 && standing.position && "text-primary",
+                  !standing.position && "text-sm text-muted-foreground",
+                )}
               >
-                {standing.position}
+                {standingPositionLabel(standing.position, standing.positionText)}
               </td>
               <th scope="row" className={cn(cellClass, "py-3 text-left font-normal")}>
                 <span className="flex min-w-0 items-center gap-2.5">
