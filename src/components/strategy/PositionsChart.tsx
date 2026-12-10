@@ -1,6 +1,8 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { RaceResult } from "@/api/jolpica/types/results.types";
 import { driverCode } from "@/api/jolpica/utils/driverName";
+import { CHART_KEYS_HINT, chartFrameClass } from "@/components/chart";
+import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { teamColor } from "@/lib/teamColors";
 import { lapTicks } from "./lapTicks";
@@ -49,9 +51,9 @@ export function PositionsChart({ lines, rows, label }: PositionsChartProps) {
   const totalLaps = rows.length;
 
   return (
-    <div role="img" aria-label={label} className="h-65 w-full md:h-98">
+    <div className={cn(chartFrameClass, "h-65 md:h-98")}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={rows} margin={{ top: 8, right: desktop ? 52 : 8, bottom: 0, left: 0 }}>
+        <LineChart data={rows} title={label} desc={CHART_KEYS_HINT} margin={{ top: 8, right: desktop ? 52 : 8, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke="var(--border)" />
           <XAxis
             dataKey="lap"

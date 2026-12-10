@@ -1,4 +1,6 @@
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CHART_KEYS_HINT, chartFrameClass } from "@/components/chart";
+import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { formatLapSeconds } from "@/lib/lapTime";
 import { lapTicks } from "@/components/strategy/lapTicks";
@@ -24,9 +26,9 @@ export function LapTimesChart({ lines, rows, best, threshold, label }: LapTimesC
   const ticks = lapTimeTicks(best, threshold);
 
   return (
-    <div role="img" aria-label={label} className="h-65 w-full md:h-90">
+    <div className={cn(chartFrameClass, "h-65 md:h-90")}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={rows} margin={{ top: 8, right: desktop ? 16 : 8, bottom: 0, left: 0 }}>
+        <LineChart data={rows} title={label} desc={CHART_KEYS_HINT} margin={{ top: 8, right: desktop ? 16 : 8, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke="var(--border)" />
           <XAxis
             dataKey="lap"
