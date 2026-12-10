@@ -14,7 +14,7 @@ export function rangeText(reading: Reading, unit: string): string {
 
 export function rainText({ rainReadings, readings }: WeatherSummary): string {
   if (rainReadings === 0) return "Dry throughout.";
-  return `Rain in ${Math.round((rainReadings / readings) * 100)} % of the readings.`;
+  return `Rain in ${Math.round((rainReadings / readings) * 100)}% of the readings.`;
 }
 
 export function sparklinePoints(values: number[], width: number, height: number, padding = 2): string {

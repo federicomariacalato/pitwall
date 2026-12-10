@@ -18,7 +18,7 @@ describe("rainText", () => {
   });
 
   it("gives the share of readings with rain", () => {
-    expect(rainText(summary(26, 176))).toBe("Rain in 15 % of the readings.");
+    expect(rainText(summary(26, 176))).toBe("Rain in 15% of the readings.");
   });
 });
 
