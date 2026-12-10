@@ -81,6 +81,13 @@ describe("slowLapThreshold", () => {
     expect(slowLapThreshold(times([...dry, ...wet]))).toBe(107);
   });
 
+  it("is not moved by a long safety car among normal laps", () => {
+    const normal = Array.from({ length: 20 }, () => 90);
+    const safetyCar = Array.from({ length: 6 }, () => 150);
+
+    expect(slowLapThreshold(times([...normal, ...safetyCar, ...normal]))).toBe(96);
+  });
+
   it("ignores laps without a time", () => {
     expect(slowLapThreshold(times([null, 97.3, 97.4, 97.5]))).toBe(104);
   });
