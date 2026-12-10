@@ -10,7 +10,10 @@ import { ConstructorStandingsTable } from "@/components/standings/ConstructorSta
 import { DriverStandingsTable } from "@/components/standings/DriverStandingsTable";
 import { StandingsHeader } from "@/components/standings/StandingsHeader";
 import { StandingsPanel } from "@/components/standings/StandingsPanel";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useSeason } from "@/hooks/useSeason";
+import { useSeasonYear } from "@/hooks/useSeasonYear";
+import { pageTitle } from "@/lib/pageTitle";
 import { cn } from "@/lib/utils";
 
 const noStandingsYet = {
@@ -32,6 +35,8 @@ export function Standings() {
   const calendar = useCalendar(season);
   const round = drivers.data?.round;
   const race = raceOfRound(calendar.data ?? [], round);
+  const year = useSeasonYear();
+  useDocumentTitle(pageTitle(year ? `${year} standings` : "Standings"));
 
   return (
     <div className="flex flex-col gap-6 md:gap-7">

@@ -1,5 +1,5 @@
 import { Suspense, useState } from "react";
-import { Outlet, useParams } from "react-router-dom";
+import { Outlet, useLocation, useParams } from "react-router-dom";
 import { useCalendar } from "@/api/jolpica/hooks/useCalendar";
 import { useRaceResults } from "@/api/jolpica/hooks/useRaceResults";
 import type { RaceWithResults } from "@/api/jolpica/types/results.types";
@@ -13,7 +13,10 @@ import { RaceHeader } from "@/components/race/RaceHeader";
 import { RaceMessage } from "@/components/race/RaceMessage";
 import { RaceSkeleton } from "@/components/race/RaceSkeleton";
 import { RaceTabs } from "@/components/race/RaceTabs";
+import { raceSectionLabel, raceSections } from "@/components/race/raceSections";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useSeason } from "@/hooks/useSeason";
+import { pageTitle } from "@/lib/pageTitle";
 
 export type RaceOutletContext = {
   race: RaceWithResults;
@@ -31,6 +34,15 @@ export function Race() {
   const race = results.data;
   const scheduledRound = round === LAST_ROUND ? race?.round : round;
   const scheduled = raceOfRound(calendar.data ?? [], scheduledRound);
+  const { pathname } = useLocation();
+  const named = race ?? scheduled;
+  const section = race ? raceSectionLabel(pathname) : undefined;
+  useDocumentTitle(
+    pageTitle(
+      section === raceSections[0].label ? undefined : section,
+      named ? `${named.raceName} ${named.season}` : round ? "Race" : "Race not found",
+    ),
+  );
 
   if (!round) {
     return (

@@ -15,7 +15,10 @@ import { CalendarSkeleton } from "@/components/calendar/CalendarSkeleton";
 import { RaceList } from "@/components/calendar/RaceList";
 import { WinnersErrorNotice } from "@/components/calendar/WinnersErrorNotice";
 import { QueryErrorState } from "@/components/QueryErrorState";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useSeason } from "@/hooks/useSeason";
+import { useSeasonYear } from "@/hooks/useSeasonYear";
+import { pageTitle } from "@/lib/pageTitle";
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -28,6 +31,8 @@ export function Calendar() {
   const [now] = useState(() => new Date());
   const [searchParams, setSearchParams] = useSearchParams();
   const filter = parseCalendarFilter(searchParams.get(FILTER_PARAM));
+  const year = useSeasonYear();
+  useDocumentTitle(pageTitle(year ? `${year} calendar` : "Calendar"));
 
   function setFilter(next: CalendarFilter) {
     setSearchParams((params) => withCalendarFilter(params, next), { replace: true });
