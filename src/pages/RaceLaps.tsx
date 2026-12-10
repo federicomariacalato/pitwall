@@ -1,5 +1,17 @@
-import { RaceTabPlaceholder } from "@/components/race/RaceTabPlaceholder";
+import { useOutletContext } from "react-router-dom";
+import { useRaceSession } from "@/api/openf1/hooks/useRaceSession";
+import { LapComparisonSection } from "@/components/laps/LapComparisonSection";
+import type { RaceOutletContext } from "./Race";
+
+const pageClass = "flex flex-col gap-7 md:gap-8";
 
 export function RaceLaps() {
-  return <RaceTabPlaceholder title="Lap times and weather" />;
+  const { race } = useOutletContext<RaceOutletContext>();
+  const { sessionKey, staleTime } = useRaceSession(race);
+
+  return (
+    <div className={pageClass}>
+      <LapComparisonSection results={race.Results} sessionKey={sessionKey} staleTime={staleTime} />
+    </div>
+  );
 }
