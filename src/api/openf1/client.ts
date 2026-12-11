@@ -1,5 +1,5 @@
 import { MINUTE } from "@/lib/time";
-import { createThrottle } from "./throttle";
+import { createThrottle } from "../throttle";
 
 const BASE_URL = "https://api.openf1.org/v1";
 const REQUEST_GAP = 400;
