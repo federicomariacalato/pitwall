@@ -62,6 +62,11 @@ describe("isValidSeason", () => {
     expect(isValidSeason("abc", now)).toBe(false);
     expect(isValidSeason("current", now)).toBe(false);
   });
+
+  it("reads the current year in UTC", () => {
+    const newYearUtc = new Date("2027-01-01T02:00:00Z");
+    expect(isValidSeason("2027", newYearUtc)).toBe(true);
+  });
 });
 
 describe("withSeason", () => {
@@ -106,6 +111,11 @@ describe("isPastSeason", () => {
 
   it("returns false for the current season", () => {
     expect(isPastSeason(CURRENT_SEASON, now)).toBe(false);
+  });
+
+  it("reads the current year in UTC", () => {
+    const newYearUtc = new Date("2027-01-01T02:00:00Z");
+    expect(isPastSeason("2026", newYearUtc)).toBe(true);
   });
 });
 

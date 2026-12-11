@@ -8,7 +8,7 @@ export const FIRST_SEASON = 1950;
 export function isValidSeason(value: string, now: Date): boolean {
   if (!/^\d{4}$/.test(value)) return false;
   const year = Number(value);
-  return year >= FIRST_SEASON && year <= now.getFullYear();
+  return year >= FIRST_SEASON && year <= now.getUTCFullYear();
 }
 
 export function parseSeason(value: string | null, now: Date): string {
@@ -28,7 +28,7 @@ export function previousSeason(now: Date): string {
 }
 
 export function isPastSeason(season: string, now: Date): boolean {
-  return season !== CURRENT_SEASON && Number(season) < now.getFullYear();
+  return season !== CURRENT_SEASON && Number(season) < now.getUTCFullYear();
 }
 
 export function seasonStaleTime(season: string, now: Date): number {
