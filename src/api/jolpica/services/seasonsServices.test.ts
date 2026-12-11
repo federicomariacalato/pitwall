@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fetchSeasons } from "./seasonsServices";
 import { mockFetch } from "@/test/mockFetch";
 
+vi.mock("@/api/throttle", () => import("@/test/immediateQueue"));
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });

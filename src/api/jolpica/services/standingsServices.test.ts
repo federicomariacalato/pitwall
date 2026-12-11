@@ -10,6 +10,8 @@ import type {
   DriverStanding,
 } from "../types/standings.types";
 
+vi.mock("@/api/throttle", () => import("@/test/immediateQueue"));
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });

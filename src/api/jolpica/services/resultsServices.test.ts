@@ -4,6 +4,8 @@ import { mockFetch } from "@/test/mockFetch";
 import { CURRENT_SEASON } from "../utils/season";
 import { LAST_ROUND } from "../utils/round";
 
+vi.mock("@/api/throttle", () => import("@/test/immediateQueue"));
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });

@@ -8,6 +8,8 @@ import {
   fetchWeather,
 } from "./raceServices";
 
+vi.mock("@/api/throttle", () => import("@/test/immediateQueue"));
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });

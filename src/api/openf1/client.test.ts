@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockFetch } from "@/test/mockFetch";
 import { isOpenF1Error, openF1Fetch, openF1Rows } from "./client";
 
+vi.mock("@/api/throttle", () => import("@/test/immediateQueue"));
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });

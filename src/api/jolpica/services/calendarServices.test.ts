@@ -4,6 +4,8 @@ import { isJolpicaError } from "../client";
 import { mockFetch } from "@/test/mockFetch";
 import { CURRENT_SEASON } from "../utils/season";
 
+vi.mock("@/api/throttle", () => import("@/test/immediateQueue"));
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });

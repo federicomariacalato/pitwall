@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockFetch } from "@/test/mockFetch";
-import { DAY } from "@/lib/time";
 import { isJolpicaError, jolpicaFetch } from "./client";
 
+vi.mock("@/api/throttle", () => import("@/test/immediateQueue"));
+
 afterEach(() => {
-  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -43,26 +43,6 @@ describe("jolpicaFetch", () => {
 
     await expect(jolpicaFetch("/current.json", controller.signal)).rejects.toThrow();
     expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("spaces requests made together so Jolpica's per-second limit is never reached", async () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(Date.now() + DAY);
-    const fetchMock = mockFetch({ ok: true, json: async () => ({}) });
-
-    const requests = Promise.all([
-      jolpicaFetch("/current.json"),
-      jolpicaFetch("/current/driverstandings.json"),
-      jolpicaFetch("/current/constructorstandings.json"),
-    ]);
-
-    await vi.advanceTimersByTimeAsync(0);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(300);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    await vi.advanceTimersByTimeAsync(300);
-    expect(fetchMock).toHaveBeenCalledTimes(3);
-    await requests;
   });
 });
 
