@@ -3,7 +3,7 @@ import { createRequestQueue } from "../throttle";
 
 const BASE_URL = "https://api.jolpi.ca/ergast/f1";
 const REQUEST_GAP = 300;
-const HOUR_LIMIT = 500;
+const HOUR_LIMIT = 450;
 const MAX_WAIT = 10_000;
 const RATE_LIMIT_MESSAGE = "Rate limit exceeded, try again in a moment";
 
