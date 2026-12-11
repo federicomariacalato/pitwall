@@ -1,5 +1,5 @@
 import { MINUTE } from "@/lib/time";
-import { createThrottle } from "../throttle";
+import { createThrottle, wait } from "../throttle";
 
 const BASE_URL = "https://api.openf1.org/v1";
 const REQUEST_GAP = 400;
@@ -16,10 +16,6 @@ export function isOpenF1Error(error: unknown): error is OpenF1Error {
 }
 
 const delayFor = createThrottle({ gap: REQUEST_GAP, limit: MINUTE_LIMIT, window: MINUTE });
-
-function wait(ms: number): Promise<void> {
-  return ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
-}
 
 export async function openF1Fetch<T>(path: string, signal?: AbortSignal): Promise<T> {
   await wait(delayFor(Date.now()));

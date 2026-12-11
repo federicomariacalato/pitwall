@@ -17,3 +17,7 @@ export function createThrottle({ gap, limit, window }: ThrottleOptions) {
     return start - now;
   };
 }
+
+export function wait(ms: number): Promise<void> {
+  return ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
+}
