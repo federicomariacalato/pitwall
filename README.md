@@ -20,7 +20,7 @@ Built as a portfolio project to practise working with two rate-limited public AP
 - **Race results:** podium, full classification with grid, gaps, laps down, retirements and the fastest lap.
 - **Tyres and positions (from 2023):** tyre stints of the top 12 and a lap-by-lap position chart of the top 10, with the biggest climbs and the laps led.
 - **Lap times and weather (from 2023):** compare the lap times of any two drivers, with pit stops and slow laps marked, plus air and track temperature, humidity, wind and rain.
-- **Season picker:** all 77 seasons from 1950, kept in the URL (`?season=2008`) so every page can be shared and the back button works.
+- **Season picker:** every season since 1950, kept in the URL (`?season=2008`) so every page can be shared and the back button works.
 - **Accessible charts:** every line chart can be explored with the arrow keys and opened as a data table.
 
 ## Data sources
