@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/react";
 import { lazy } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Layout } from "./components/layout/Layout";
@@ -27,6 +28,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
+      <Analytics />
     </>
   );
 }
