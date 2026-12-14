@@ -39,7 +39,7 @@ Neither needs an API key.
 - [React Router](https://reactrouter.com) for the pages and the race tabs
 - [Recharts](https://recharts.org) for the line charts, plain HTML and SVG for the others
 - [Vitest](https://vitest.dev) for unit tests
-- [Vercel](https://vercel.com) for hosting
+- [Vercel](https://vercel.com) for hosting and cookie-free Web Analytics
 
 ## Getting started
 
