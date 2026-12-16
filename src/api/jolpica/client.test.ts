@@ -16,6 +16,15 @@ describe("jolpicaFetch", () => {
     expect(fetchMock.mock.calls[0][0]).toBe("https://api.jolpi.ca/ergast/f1/current.json");
   });
 
+  it("signs the request with the PITWALL user agent", async () => {
+    const fetchMock = mockFetch({ ok: true, json: async () => ({}) });
+
+    await jolpicaFetch("/current.json");
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({
+      headers: { "User-Agent": "PITWALL/1.0.0" },
+    });
+  });
+
   it("returns the parsed body", async () => {
     mockFetch({ ok: true, json: async () => ({ MRData: { total: "1" } }) });
 

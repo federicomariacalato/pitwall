@@ -5,6 +5,7 @@ const BASE_URL = "https://api.jolpi.ca/ergast/f1";
 const REQUEST_GAP = 300;
 const HOUR_LIMIT = 450;
 const MAX_WAIT = 10_000;
+const USER_AGENT = "PITWALL/1.0.0";
 const RATE_LIMIT_MESSAGE = "Rate limit exceeded, try again in a moment";
 
 export type JolpicaError = Error & { status: number };
@@ -28,7 +29,10 @@ const takeTurn = createRequestQueue({
 export async function jolpicaFetch<T>(path: string, signal?: AbortSignal): Promise<T> {
   await takeTurn(signal);
 
-  const response = await fetch(`${BASE_URL}${path}`, { signal });
+  const response = await fetch(`${BASE_URL}${path}`, {
+    headers: { "User-Agent": USER_AGENT },
+    signal,
+  });
 
   if (!response.ok) {
     const reason =
