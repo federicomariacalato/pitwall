@@ -49,7 +49,7 @@ describe("fetchCalendar", () => {
   });
 
   it("explains rate limiting on a 429", async () => {
-    mockFetch({ ok: false, status: 429, statusText: "Too Many Requests" });
+    mockFetch({ ok: false, status: 429, statusText: "Too Many Requests", headers: new Headers() });
 
     await expect(fetchCalendar("2026")).rejects.toThrow(/rate limit/i);
   });

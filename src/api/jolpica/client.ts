@@ -7,6 +7,7 @@ const MINUTE_LIMIT = 18;
 const HOUR_LIMIT = 450;
 const MAX_WAIT = MINUTE;
 const USER_AGENT = "PITWALL/1.0.0";
+const DEFAULT_RETRY_AFTER = 30;
 const RATE_LIMIT_MESSAGE = "Rate limit exceeded, try again in a moment";
 
 export type JolpicaError = Error & { status: number };
@@ -29,13 +30,26 @@ const queue = createRequestQueue({
   tooLong: () => createJolpicaError(RATE_LIMIT_MESSAGE, 429),
 });
 
-export async function jolpicaFetch<T>(path: string, signal?: AbortSignal): Promise<T> {
-  await queue.takeTurn(signal);
+function retryAfter(response: Response): number {
+  const seconds = Number(response.headers.get("Retry-After"));
+  return (seconds > 0 ? seconds : DEFAULT_RETRY_AFTER) * 1000;
+}
 
-  const response = await fetch(`${BASE_URL}${path}`, {
+async function request(path: string, signal?: AbortSignal): Promise<Response> {
+  await queue.takeTurn(signal);
+  return fetch(`${BASE_URL}${path}`, {
     headers: { "User-Agent": USER_AGENT },
     signal,
   });
+}
+
+export async function jolpicaFetch<T>(path: string, signal?: AbortSignal): Promise<T> {
+  let response = await request(path, signal);
+
+  if (response.status === 429) {
+    queue.pause(retryAfter(response));
+    response = await request(path, signal);
+  }
 
   if (!response.ok) {
     const reason =

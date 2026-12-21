@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockFetch } from "@/test/mockFetch";
+import { immediateQueue } from "@/test/immediateQueue";
 import { isJolpicaError, jolpicaFetch } from "./client";
 
 vi.mock("@/api/throttle", () => import("@/test/immediateQueue"));
 
+
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("jolpicaFetch", () => {
@@ -39,10 +42,30 @@ describe("jolpicaFetch", () => {
     expect(error).toMatchObject({ status: 500, message: "Request failed: 500 Server error" });
   });
 
-  it("explains a rate limit error", async () => {
-    mockFetch({ ok: false, status: 429, statusText: "Too Many Requests" });
+  it("explains a rate limit error that lasts after a retry", async () => {
+    const fetchMock = mockFetch(tooManyRequests());
 
     await expect(jolpicaFetch("/current.json")).rejects.toThrow("Rate limit exceeded");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("pauses the queue for the time the API asks and tries once more", async () => {
+    const pause = vi.spyOn(immediateQueue, "pause");
+    const fetchMock = mockFetch({ ok: true, status: 200, json: async () => ({ done: true }) });
+    fetchMock.mockResolvedValueOnce(tooManyRequests("12"));
+
+    await expect(jolpicaFetch("/current.json")).resolves.toEqual({ done: true });
+    expect(pause).toHaveBeenCalledWith(12_000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("pauses for 30 seconds when the API does not say how long", async () => {
+    const pause = vi.spyOn(immediateQueue, "pause");
+    const fetchMock = mockFetch({ ok: true, status: 200, json: async () => ({}) });
+    fetchMock.mockResolvedValueOnce(tooManyRequests());
+
+    await jolpicaFetch("/current.json");
+    expect(pause).toHaveBeenCalledWith(30_000);
   });
 
   it("does not request anything once the signal is aborted", async () => {
@@ -54,6 +77,11 @@ describe("jolpicaFetch", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+function tooManyRequests(retryAfter?: string) {
+  const headers = new Headers(retryAfter ? { "Retry-After": retryAfter } : {});
+  return { ok: false, status: 429, statusText: "Too Many Requests", headers };
+}
 
 describe("isJolpicaError", () => {
   it("does not take a plain error for a Jolpica error", () => {
