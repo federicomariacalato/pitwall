@@ -20,8 +20,7 @@ export function isJolpicaError(error: unknown): error is JolpicaError {
 
 const takeTurn = createRequestQueue({
   gap: REQUEST_GAP,
-  limit: HOUR_LIMIT,
-  window: HOUR,
+  limits: [{ limit: HOUR_LIMIT, window: HOUR }],
   maxWait: MAX_WAIT,
   tooLong: () => createJolpicaError(RATE_LIMIT_MESSAGE, 429),
 });

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRequestQueue, createThrottle } from "./throttle";
 
 function throttle() {
-  return createThrottle({ gap: 400, limit: 30, window: 60_000 });
+  return createThrottle({ gap: 400, limits: [{ limit: 30, window: 60_000 }] });
 }
 
 describe("createThrottle", () => {
@@ -42,6 +42,20 @@ describe("createThrottle", () => {
     expect(book(1000 + 12_000 + 60_000)).toBe(0);
   });
 
+  it("holds the request until every limit has room", () => {
+    const { book } = createThrottle({
+      gap: 0,
+      limits: [
+        { limit: 3, window: 60_000 },
+        { limit: 5, window: 3_600_000 },
+      ],
+    });
+    for (let index = 0; index < 3; index++) book(0);
+    expect(book(0)).toBe(60_000);
+    book(60_000);
+    expect(book(60_000)).toBe(3_600_000 - 60_000);
+  });
+
   it("tells the delay without taking the turn", () => {
     const { book, delayFor } = throttle();
     book(1000);
@@ -61,8 +75,7 @@ describe("createRequestQueue", () => {
     vi.useFakeTimers();
     return createRequestQueue({
       gap: 300,
-      limit,
-      window: 60_000,
+      limits: [{ limit, window: 60_000 }],
       maxWait,
       tooLong: () => new Error("Too long"),
     });

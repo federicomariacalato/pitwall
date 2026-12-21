@@ -19,8 +19,7 @@ export function isOpenF1Error(error: unknown): error is OpenF1Error {
 
 const takeTurn = createRequestQueue({
   gap: REQUEST_GAP,
-  limit: MINUTE_LIMIT,
-  window: MINUTE,
+  limits: [{ limit: MINUTE_LIMIT, window: MINUTE }],
   maxWait: MAX_WAIT,
   tooLong: () => createOpenF1Error(RATE_LIMIT_MESSAGE, 429),
 });

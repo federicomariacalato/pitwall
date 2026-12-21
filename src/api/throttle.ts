@@ -1,16 +1,24 @@
-type ThrottleOptions = {
-  gap: number;
+type RateLimit = {
   limit: number;
   window: number;
 };
 
-export function createThrottle({ gap, limit, window }: ThrottleOptions) {
+type ThrottleOptions = {
+  gap: number;
+  limits: RateLimit[];
+};
+
+export function createThrottle({ gap, limits }: ThrottleOptions) {
   let nextSlot = 0;
   const starts: number[] = [];
+  const kept = Math.max(0, ...limits.map(({ limit }) => limit));
+
+  function freeAt({ limit, window }: RateLimit): number {
+    return starts.length >= limit ? starts[starts.length - limit] + window : 0;
+  }
 
   function startFor(now: number): number {
-    const oldest = starts.length >= limit ? starts[starts.length - limit] + window : 0;
-    return Math.max(now, nextSlot, oldest);
+    return Math.max(now, nextSlot, ...limits.map(freeAt));
   }
 
   return {
@@ -21,7 +29,7 @@ export function createThrottle({ gap, limit, window }: ThrottleOptions) {
       const start = startFor(now);
       nextSlot = start + gap;
       starts.push(start);
-      if (starts.length > limit) starts.shift();
+      if (starts.length > kept) starts.shift();
       return start - now;
     },
   };
