@@ -1,10 +1,11 @@
-import { HOUR } from "@/lib/time";
+import { HOUR, MINUTE } from "@/lib/time";
 import { createRequestQueue } from "../throttle";
 
 const BASE_URL = "https://api.jolpi.ca/ergast/f1";
 const REQUEST_GAP = 300;
+const MINUTE_LIMIT = 18;
 const HOUR_LIMIT = 450;
-const MAX_WAIT = 10_000;
+const MAX_WAIT = MINUTE;
 const USER_AGENT = "PITWALL/1.0.0";
 const RATE_LIMIT_MESSAGE = "Rate limit exceeded, try again in a moment";
 
@@ -20,7 +21,10 @@ export function isJolpicaError(error: unknown): error is JolpicaError {
 
 const takeTurn = createRequestQueue({
   gap: REQUEST_GAP,
-  limits: [{ limit: HOUR_LIMIT, window: HOUR }],
+  limits: [
+    { limit: MINUTE_LIMIT, window: MINUTE },
+    { limit: HOUR_LIMIT, window: HOUR },
+  ],
   maxWait: MAX_WAIT,
   tooLong: () => createJolpicaError(RATE_LIMIT_MESSAGE, 429),
 });
