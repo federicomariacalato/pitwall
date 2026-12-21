@@ -41,11 +41,13 @@ describe("jolpicaFetch", () => {
     expect(error).toMatchObject({ status: 500, message: "Request failed: 500 Server error" });
   });
 
-  it("explains a rate limit error that lasts after a retry", async () => {
+  it("explains a rate limit error that lasts after a retry and keeps the queue paused", async () => {
+    const pause = vi.spyOn(immediateQueue, "pause");
     const fetchMock = mockFetch(tooManyRequests());
 
     await expect(jolpicaFetch("/current.json")).rejects.toThrow("Rate limit exceeded");
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(pause).toHaveBeenCalledTimes(2);
   });
 
   it("pauses the queue for the time the API asks and tries once more", async () => {
@@ -56,6 +58,15 @@ describe("jolpicaFetch", () => {
     await expect(jolpicaFetch("/current.json")).resolves.toEqual({ done: true });
     expect(pause).toHaveBeenCalledWith(12_000);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("never pauses longer than the longest wait for a turn", async () => {
+    const pause = vi.spyOn(immediateQueue, "pause");
+    const fetchMock = mockFetch({ ok: true, status: 200, json: async () => ({}) });
+    fetchMock.mockResolvedValueOnce(tooManyRequests("600"));
+
+    await jolpicaFetch("/current.json");
+    expect(pause).toHaveBeenCalledWith(60_000);
   });
 
   it("pauses for 30 seconds when the API does not say how long", async () => {

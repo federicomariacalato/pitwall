@@ -32,7 +32,7 @@ const queue = createRequestQueue({
 
 function retryAfter(response: Response): number {
   const seconds = Number(response.headers.get("Retry-After"));
-  return (seconds > 0 ? seconds : DEFAULT_RETRY_AFTER) * 1000;
+  return Math.min((seconds > 0 ? seconds : DEFAULT_RETRY_AFTER) * 1000, MAX_WAIT);
 }
 
 async function request(path: string, signal?: AbortSignal): Promise<Response> {
@@ -49,6 +49,7 @@ export async function jolpicaFetch<T>(path: string, signal?: AbortSignal): Promi
   if (response.status === 429) {
     queue.pause(retryAfter(response));
     response = await request(path, signal);
+    if (response.status === 429) queue.pause(retryAfter(response));
   }
 
   if (!response.ok) {
