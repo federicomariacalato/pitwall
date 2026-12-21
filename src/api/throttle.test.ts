@@ -56,6 +56,14 @@ describe("createThrottle", () => {
     expect(book(60_000)).toBe(3_600_000 - 60_000);
   });
 
+  it("holds every request until the end of a pause", () => {
+    const { book, pauseUntil } = throttle();
+    pauseUntil(31_000);
+
+    expect(book(1000)).toBe(30_000);
+    expect(book(1000)).toBe(30_400);
+  });
+
   it("tells the delay without taking the turn", () => {
     const { book, delayFor } = throttle();
     book(1000);
@@ -89,7 +97,7 @@ describe("createRequestQueue", () => {
   }
 
   it("lets requests made together start one gap apart", async () => {
-    const takeTurn = queue();
+    const { takeTurn } = queue();
     const times = startTimes([takeTurn(), takeTurn(), takeTurn()]);
 
     await vi.advanceTimersByTimeAsync(1000);
@@ -97,7 +105,7 @@ describe("createRequestQueue", () => {
   });
 
   it("gives the turn of a cancelled request to the next one", async () => {
-    const takeTurn = queue();
+    const { takeTurn } = queue();
     const controller = new AbortController();
     const first = takeTurn();
     const second = takeTurn(controller.signal);
@@ -111,7 +119,7 @@ describe("createRequestQueue", () => {
   });
 
   it("rejects a cancelled request with the reason of its signal", async () => {
-    const takeTurn = queue();
+    const { takeTurn } = queue();
     const controller = new AbortController();
     takeTurn();
     const second = takeTurn(controller.signal);
@@ -121,7 +129,7 @@ describe("createRequestQueue", () => {
   });
 
   it("rejects at once a request whose signal is already aborted", async () => {
-    const takeTurn = queue();
+    const { takeTurn } = queue();
     const controller = new AbortController();
     controller.abort(new Error("Page left"));
 
@@ -129,7 +137,7 @@ describe("createRequestQueue", () => {
   });
 
   it("fails the waiting requests when their turn is further away than the longest wait", async () => {
-    const takeTurn = queue(2, 1000);
+    const { takeTurn } = queue(2, 1000);
     const times = startTimes([takeTurn(), takeTurn()]);
     const third = takeTurn();
     third.catch(() => {});
@@ -137,5 +145,14 @@ describe("createRequestQueue", () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(times).toEqual([0, 300]);
     await expect(third).rejects.toThrow("Too long");
+  });
+
+  it("holds the waiting requests while the queue is paused", async () => {
+    const { takeTurn, pause } = queue(30, 60_000);
+    pause(30_000);
+    const times = startTimes([takeTurn(), takeTurn()]);
+
+    await vi.advanceTimersByTimeAsync(31_000);
+    expect(times).toEqual([30_000, 30_300]);
   });
 });

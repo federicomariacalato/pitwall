@@ -17,7 +17,7 @@ export function isOpenF1Error(error: unknown): error is OpenF1Error {
   return error instanceof Error && error.name === "OpenF1Error";
 }
 
-const takeTurn = createRequestQueue({
+const queue = createRequestQueue({
   gap: REQUEST_GAP,
   limits: [{ limit: MINUTE_LIMIT, window: MINUTE }],
   maxWait: MAX_WAIT,
@@ -25,7 +25,7 @@ const takeTurn = createRequestQueue({
 });
 
 export async function openF1Fetch<T>(path: string, signal?: AbortSignal): Promise<T> {
-  await takeTurn(signal);
+  await queue.takeTurn(signal);
 
   const response = await fetch(`${BASE_URL}${path}`, { signal });
 

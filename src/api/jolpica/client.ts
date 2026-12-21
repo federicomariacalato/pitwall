@@ -19,7 +19,7 @@ export function isJolpicaError(error: unknown): error is JolpicaError {
   return error instanceof Error && error.name === "JolpicaError";
 }
 
-const takeTurn = createRequestQueue({
+const queue = createRequestQueue({
   gap: REQUEST_GAP,
   limits: [
     { limit: MINUTE_LIMIT, window: MINUTE },
@@ -30,7 +30,7 @@ const takeTurn = createRequestQueue({
 });
 
 export async function jolpicaFetch<T>(path: string, signal?: AbortSignal): Promise<T> {
-  await takeTurn(signal);
+  await queue.takeTurn(signal);
 
   const response = await fetch(`${BASE_URL}${path}`, {
     headers: { "User-Agent": USER_AGENT },

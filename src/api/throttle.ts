@@ -25,6 +25,9 @@ export function createThrottle({ gap, limits }: ThrottleOptions) {
     delayFor(now: number): number {
       return startFor(now) - now;
     },
+    pauseUntil(time: number): void {
+      nextSlot = Math.max(nextSlot, time);
+    },
     book(now: number): number {
       const start = startFor(now);
       nextSlot = start + gap;
@@ -74,7 +77,7 @@ export function createRequestQueue({ maxWait, tooLong, ...options }: RequestQueu
     draining = false;
   }
 
-  return function takeTurn(signal?: AbortSignal): Promise<void> {
+  function takeTurn(signal?: AbortSignal): Promise<void> {
     return new Promise((resolve, reject) => {
       if (signal?.aborted) {
         reject(signal.reason);
@@ -102,5 +105,11 @@ export function createRequestQueue({ maxWait, tooLong, ...options }: RequestQueu
       waiting.push(request);
       if (!draining) void drain();
     });
-  };
+  }
+
+  function pause(ms: number): void {
+    throttle.pauseUntil(Date.now() + ms);
+  }
+
+  return { takeTurn, pause };
 }
