@@ -5,7 +5,6 @@ import { isJolpicaError, jolpicaFetch } from "./client";
 
 vi.mock("@/api/throttle", () => import("@/test/immediateQueue"));
 
-
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
